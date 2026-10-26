@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path');
-const {chromium}=require('playwright');const {serve}=require('./capture-r73-mobile');const {attack}=require('./capture-r75-art');
+const {chromium}=require('./playwright-silent');const {serve}=require('./capture-r73-mobile');const {attack}=require('./capture-r75-art');
 (async()=>{const s=await serve(),b=await chromium.launch({headless:true});
 try {const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),p=await c.newPage();
 await p.goto(`http://127.0.0.1:${s.address().port}/index.html`);await p.waitForURL('**/harbor.html');await p.locator('#trialStart').click();

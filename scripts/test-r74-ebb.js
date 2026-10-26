@@ -1,6 +1,6 @@
 /* 退潮 UI 整合回歸：此測試明示用既有測試掛鉤準備場面，不用於商店截圖。 */
 const assert=require('node:assert/strict');
-const {chromium}=require('playwright');
+const {chromium}=require('./playwright-silent');
 const {serve,open}=require('./capture-r73-mobile');
 (async()=>{
   const server=await serve(),browser=await chromium.launch({headless:true});

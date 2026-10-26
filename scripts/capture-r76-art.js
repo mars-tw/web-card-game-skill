@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('./playwright-silent');
 const { serve } = require('./capture-r73-mobile');
 const root = path.resolve(__dirname, '..');
 async function attack(f, p, e) {

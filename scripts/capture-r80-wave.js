@@ -1,6 +1,6 @@
 /* Explicit nonlethal QA fixture; only real cast/turn inputs mutate the three-frame series. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright'),{serve}=require('./capture-r73-mobile');
+const {chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile');
 const R=path.resolve(__dirname,'..'),out=path.join(R,'docs/art/compare/r80/wave');fs.mkdirSync(out,{recursive:true});
 async function prepare(p){
  await p.addInitScript(()=>localStorage.setItem('cb_guide_done_v1','1'));

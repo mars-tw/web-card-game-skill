@@ -1,6 +1,6 @@
 /* Behavioral regression: actual trial cards, nonlethal spell QA, no store state injection. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {chromium}=require('playwright'),{serve}=require('./capture-r73-mobile'),{playTrialCards}=require('./capture-r77-art');
+const {chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile'),{playTrialCards}=require('./capture-r77-art');
 const out=path.resolve(__dirname,'../docs/evidence/r77-art');
 (async()=>{const s=await serve(),b=await chromium.launch({headless:true});let passed=0;const errors=[];
 const check=(v,label)=>{assert.ok(v,label);passed++;};

@@ -42,3 +42,6 @@ node_modules/
 tmp/
 temp/
 .cache/
+.audit-tmp/
+/.r18-verification/
+!docs/content/r18/checks/*.log

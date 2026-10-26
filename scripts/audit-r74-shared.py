@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess, hashlib, json, re
 
 ROOT = Path(__file__).resolve().parents[1]
+ARCHIVED_PLANS = {'夜行列車_重製企劃_20261002': '_封存/20261022/企劃/夜行列車_重製企劃_20261002'}
 GAMES = ROOT.parent
 REPOS = {
     'Crackveil Vanguard': 'rift-survivors', '暴風啟示錄': 'storm-apocalypse',
@@ -32,7 +33,7 @@ duplicates, inventory, snippets = [], [], []
 own_text = {p: p.read_text(encoding='utf-8',errors='replace') for p in own if p.suffix in {'.html','.css','.js'}}
 tokens = ['theme-picker','cardpack_collection_v2','card_tide_session_v1','card-battle-r74-v1','Audio unlocks on first gesture','shouldAutoReloadForSwUpdate','localStorage','requestAnimationFrame','playTone','SKILL.md','art-config.json']
 for app, folder in REPOS.items():
-    root = GAMES / folder
+    root = GAMES / ARCHIVED_PLANS.get(folder, folder)
     candidates = files(root) if root.exists() else []
     inventory.append({'app':app,'path':str(root),'filesChecked':len(candidates),'scope':'tracked runtime/assets' if (root/'.git').exists() else 'root files only; redesign preview is not production'})
     for p in candidates:

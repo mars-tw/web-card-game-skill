@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {chromium}=require('playwright'),{serve}=require('./capture-r73-mobile'),{attack}=require('./capture-r75-art');
+const {chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile'),{attack}=require('./capture-r75-art');
 const out=path.resolve(__dirname,'../docs/evidence/r76-art');let passed=0;function check(v,label){assert.ok(v,label);passed++;}
 (async()=>{const s=await serve(),b=await chromium.launch({headless:true}),errors=[],results=[];
 try{for(const [width,height] of [[390,844],[844,390],[1032,1376],[1366,600],[320,568]]){

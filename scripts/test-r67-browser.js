@@ -63,7 +63,7 @@ async function loadedImages(page, selector) {
 async function run() {
   let chromium;
   try {
-    ({ chromium } = require("playwright"));
+    ({ chromium } = require("./playwright-silent"));
   } catch (error) {
     console.error("R67 browser gate requires the Playwright devDependency.");
     process.exit(2);

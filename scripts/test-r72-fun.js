@@ -10,7 +10,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("playwright");
+const { chromium } = require("./playwright-silent");
 
 const ROOT = path.resolve(__dirname, "..");
 const MIME = {

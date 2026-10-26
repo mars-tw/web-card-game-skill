@@ -421,6 +421,11 @@
     return CardVoyage.migrate(raw);
   }
 
+  function loadTidePractice() {
+    const raw=localStorage.getItem(CardContentR16.KEY);
+    return raw===null?null:CardContentR16.practice(raw);
+  }
+
   function buildSaveBundle() {
     return {
       schema: "card-save-r32",
@@ -432,6 +437,7 @@
       quests: loadQuests(),
       voyage: loadVoyageProgress(),
       tideContent: CardTideContent.progress(localStorage.getItem(CardTideContent.KEY)),
+      tidePractice: loadTidePractice(),
       tideSession: CardTideSession.decode(localStorage.getItem(CardTideSession.KEY), CARD_POOL) ? localStorage.getItem(CardTideSession.KEY) : null,
     };
   }
@@ -448,6 +454,7 @@
     if (!plainObject(payload.stats) || !plainObject(payload.collection) || !plainObject(payload.deck) || !plainObject(payload.goals) || !plainObject(payload.quests)) {
       throw new Error("存檔缺少必要欄位");
     }
+    if(payload.tidePractice!==undefined&&payload.tidePractice!==null&&!plainObject(payload.tidePractice))throw new Error('練習紀錄格式錯誤，未匯入任何資料');
     const decoded = {
       stats: Core.migrateStats(payload.stats),
       collection: migrateCollectionInput(payload.collection),
@@ -456,6 +463,7 @@
       quests: Core.migrateQuests(payload.quests, todaySeed()),
       voyage: payload.voyage === undefined ? loadVoyageProgress() : CardVoyage.migrate(payload.voyage),
       tideContent: CardTideContent.progress(payload.tideContent === undefined ? localStorage.getItem(CardTideContent.KEY) : payload.tideContent),
+      tidePractice: payload.tidePractice===undefined?loadTidePractice():payload.tidePractice===null?null:CardContentR16.practice(payload.tidePractice),
       tideSession: payload.tideSession === undefined ? localStorage.getItem(CardTideSession.KEY) : payload.tideSession,
     };
     if(decoded.tideSession!==null&&!CardTideSession.decode(decoded.tideSession,CARD_POOL))throw new Error('研習檢查點損壞，未匯入任何資料');
@@ -489,6 +497,7 @@
       [QUEST_KEY]: JSON.stringify(Core.migrateQuests(bundle.quests, todaySeed())),
       [CardVoyage.KEY]: JSON.stringify(CardVoyage.migrate(bundle.voyage)),
       [CardTideContent.KEY]: JSON.stringify(CardTideContent.progress(bundle.tideContent)),
+      [CardContentR16.KEY]: bundle.tidePractice===null?null:JSON.stringify(CardContentR16.practice(bundle.tidePractice)),
       [CardTideSession.KEY]: bundle.tideSession,
     };
   }

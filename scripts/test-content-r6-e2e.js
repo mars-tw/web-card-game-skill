@@ -1,6 +1,6 @@
 /* Real DOM actions only; __test is read-only. Screenshots are unscaled viewports. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright'),{serve}=require('./capture-r73-mobile'),C=require('../templates/card-battle/tide-puzzles');
+const {chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile'),C=require('../templates/card-battle/tide-puzzles');
 const {idle,select,attack,face,cast,nextTurn,playPuzzle}=require('./content-r2-helpers');
 const O=path.resolve(__dirname,'../docs/content/r6');fs.mkdirSync(O,{recursive:true});
 let checks=0;const screenshots=[],errors=[],exchangeProofs=[],cardProofs=[],layout=[];

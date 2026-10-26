@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const{chromium}=require('playwright'),{serve}=require('./capture-r73-mobile');
+const{chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile');
 const{prepare,state}=require('./capture-r79-wave'),{attack}=require('./capture-r78-art');
 const O=path.resolve(__dirname,'../docs/evidence/r79-art');
 (async()=>{const s=await serve();global.r79base=`http://127.0.0.1:${s.address().port}`;const b=await chromium.launch({headless:true});let passed=0;const errors=[],results=[];

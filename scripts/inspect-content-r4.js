@@ -1,5 +1,5 @@
 /* Bounded, headless public forecast flow for layout diagnostics. */
-const {chromium}=require('playwright'),{serve}=require('./capture-r73-mobile');
+const {chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile');
 const {select,cast,attack,nextTurn}=require('./content-r2-helpers');
 const fs=require('node:fs'),path=require('node:path');
 (async()=>{const s=await serve(),b=await chromium.launch({headless:true});try{

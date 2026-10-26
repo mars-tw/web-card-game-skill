@@ -1,5 +1,6 @@
 # 文字檔統一用 LF 入庫，避免跨平台 CRLF 噪音
 * text=auto eol=lf
+*.json text eol=lf
 
 # 二進位檔不做換行轉換
 *.png binary

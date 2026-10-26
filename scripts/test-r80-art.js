@@ -1,6 +1,6 @@
 /* Five Muse requirements: real DOM/inputs, no painted assertions or image edits. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const{chromium}=require('playwright'),{serve}=require('./capture-r73-mobile');
+const{chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile');
 const{prepare,state}=require('./capture-r80-wave');
 const O=path.resolve(__dirname,'../docs/evidence/r80-art');fs.mkdirSync(O,{recursive:true});
 const overlap=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1;

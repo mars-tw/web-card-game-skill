@@ -1,5 +1,5 @@
 /* Fresh pre-cache, then real offline input. No injected board or saved progress. */
-const {chromium}=require('playwright'),{serve}=require('./capture-r73-mobile'),{select,idle,attack,face,cast,nextTurn,playPuzzle}=require('./content-r2-helpers'),C=require('../templates/card-battle/tide-puzzles'),fs=require('fs'),path=require('path'),assert=require('assert/strict');
+const {chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile'),{select,idle,attack,face,cast,nextTurn,playPuzzle}=require('./content-r2-helpers'),C=require('../templates/card-battle/tide-puzzles'),fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const O=path.resolve(__dirname,'../docs/content/r12');fs.mkdirSync(O,{recursive:true});
 (async()=>{const s=await serve();let c;let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;console.log('PASS',m);};try{
  c=await chromium.launchPersistentContext(path.resolve(__dirname,'../.audit-tmp/content-r12-offline-'+Date.now()),{headless:true,viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'allow'});const p=await c.newPage();await p.addInitScript(()=>localStorage.setItem('cb_guide_done_v1','1'));const base=`http://127.0.0.1:${s.address().port}`;

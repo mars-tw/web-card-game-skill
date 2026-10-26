@@ -16,7 +16,7 @@
   // R8 checkpoints used returnHeal alone; a completed old heal must not replay.
   const returnCompleted=g=>g.content?.returnResolved===true||g.content?.returnHeal===true;
   function wolfInstruction(g){const wolf=g.player.field.find(c=>c.id==='wolf');return !wolf?'迅捷狼已退場，請依目前盤面安排反攻。':wolf.canAttack?'迅捷狼可出擊，保留補刀。':'下回合保留迅捷狼補刀。';}
-  const solutions={fallen:'士兵打弓箭手，陣亡補滿潮能後施放漲潮。',shield:'士兵先打守衛破盾，再施放漲潮。',shelter:'先退潮給弓箭手聖盾，再攻擊迅捷狼。',taunt:'先漲潮清掉嘲諷士兵，再用狼攻擊英雄。',spell:'火焰箭打騎士，再漲潮收尾。',cross:'士兵打弓箭手、騎士打獅鷲，最後漲潮。',undertow:'先退潮給騎士聖盾，再攻擊迅捷狼。'};
+  const solutions={twinforecast:'先漲潮：騎士交換、弓箭手直擊；下回合退潮，兩人直擊。先退潮：兩人接力交換；下回合漲潮、兩人直擊，第3回合收尾。',fallen:'士兵打弓箭手，陣亡補滿潮能後施放漲潮。',shield:'士兵先打守衛破盾，再施放漲潮。',shelter:'先退潮給弓箭手聖盾，再攻擊迅捷狼。',taunt:'先漲潮清掉嘲諷士兵，再用狼攻擊英雄。',spell:'火焰箭打騎士，再漲潮收尾。',cross:'士兵打弓箭手、騎士打獅鷲，最後漲潮。',undertow:'先退潮給騎士聖盾，再攻擊迅捷狼。'};
   const receipts=new WeakMap();let receiptId=0;
   function capture(g){return ['player','enemy'].flatMap(side=>[{key:side,side,hp:g[side].hp},...g[side].field.map(c=>({key:c.uid,side,hp:c.health}))]);}
   function record(g,before){
@@ -25,6 +25,7 @@
     const r={entries,until:performance.now()+2800,id:++receiptId};receipts.set(g,r);
     setTimeout(()=>{if(receipts.get(g)===r){receipts.delete(g);document.querySelectorAll(`.r9-receipt[data-receipt-id="${r.id}"]`).forEach(e=>e.remove());}},2800);
   }
+  function clear(g){receipts.delete(g);document.querySelectorAll('.r9-receipt').forEach(e=>e.remove());}
   function render(g){
     document.querySelectorAll('.r9-receipt,.r9-shield-count').forEach(e=>e.remove());
     if(!(g.content||g.forecast)||g.over)return;
@@ -38,7 +39,7 @@
       b.dataset.hero=String(hero);
       const rect=el.getBoundingClientRect();Object.assign(b.style,{position:'fixed',left:`${Math.max(8,Math.min(document.documentElement.clientWidth-155,rect.left+rect.width/2-70))}px`,top:`${rect.bottom+5}px`,zIndex:'270'});document.body.appendChild(b);
       const size=b.getBoundingClientRect(),overlap=(x,y,a)=>Math.max(0,Math.min(x+size.width,a.right)-Math.max(x,a.left))*Math.max(0,Math.min(y+size.height,a.bottom)-Math.max(y,a.top));
-      const obstacles=[...document.querySelectorAll('.battlefield .card,.battlefield .card-info-btn,.hero-row,.hp-badge,#contentBar,.r9-receipt')].filter(x=>x!==b&&x.getClientRects().length&&!(hero&&x.classList.contains('hero-row')&&x.contains(el))).map(x=>x.getBoundingClientRect());
+      const obstacles=[...document.querySelectorAll('.battlefield .card,.battlefield .card-info-btn,.hero-row,.hero .avatar,.hero .name,.hp-badge,#contentBar,.r9-receipt')].filter(x=>x!==b&&x.getClientRects().length&&!(hero&&x.classList.contains('hero-row')&&x.contains(el))).map(x=>x.getBoundingClientRect());
       const channel=document.querySelector('.r75-tide-channel').getBoundingClientRect(),dock=document.getElementById('commandDock').getBoundingClientRect();let best=null;
       const anchor=Math.max(8,Math.min(innerWidth-size.width-8,rect.left+rect.width/2-size.width/2));
       const badge=hero?(el.closest('.hp-badge')||el).getBoundingClientRect():rect;
@@ -52,5 +53,5 @@
       player.register(id,{attack:{anticipation:[frame('anticipation',180)],impact:[frame('impact',180)],recovery:[frame('recovery',180)]},hurt:{frames:[frame('hurt',240)]},death:{frames:[frame('hurt',160),frame('death',400)]}});
     }
   }
-  return {limits,puzzleStatus,returnCanHeal,returnCompleted,wolfInstruction,solutions,capture,record,render,installPoses};
+  return {limits,puzzleStatus,returnCanHeal,returnCompleted,wolfInstruction,solutions,capture,record,clear,render,installPoses};
 });

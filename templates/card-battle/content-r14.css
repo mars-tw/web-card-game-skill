@@ -1,0 +1,23 @@
+/* Paired tides share the same painted nautical language and existing board. */
+#contentTwin{width:100%;margin-top:8px;border-color:#e9bd74;min-height:44px}
+body:has(#contentResult:not([hidden]))>header,body:has(#contentResult:not([hidden])) .app>header{visibility:hidden!important}
+body:not([data-content-id=moen]):has(#contentResult[data-outcome=completed]:not([hidden])) .r80-empty-slot{visibility:hidden!important}
+#twinStatus{position:absolute;left:12px;right:12px;top:8px;text-align:center;white-space:pre-line;color:#f2f1fa;background:#201c3df0;border-top:2px solid #e9bd74;padding:6px;font:700 13px/19px Arial;z-index:3;pointer-events:none}
+body[data-twin=true] #contentAnchor{opacity:.85;width:150px!important;height:80px!important;object-fit:cover;object-position:center;top:66px!important;left:50%!important;transform:translateX(-50%)}
+body[data-twin=true] #contentResult .content-result-art{max-height:150px;object-fit:cover}
+body[data-twin=true]:has(#forecastPanel:not([hidden]),#tideChartPanel:not([hidden])) #twinStatus,body[data-twin=true]:has(#forecastPanel:not([hidden]),#tideChartPanel:not([hidden])) #contentAnchor{display:none!important}
+@media(max-height:650px){#twinStatus{font-size:10px;line-height:14px;padding:3px;top:2px}body[data-twin=true] #contentAnchor{display:none!important}}
+@media(max-height:650px) and (max-width:599px){
+ #contentPanel:has(#contentTwin:not([hidden])) .content-art{height:80px!important;max-height:80px!important}
+ #contentPanel:has(#contentTwin:not([hidden])) .content-body{gap:8px!important}
+}
+@media(max-height:480px) and (min-width:600px){
+ #contentPanel:has(#contentTwin:not([hidden])) #contentPuzzles{display:none}
+ #contentPanel #contentTwin{grid-column:2;grid-row:1/5;align-self:center;margin:0;min-height:44px}
+}
+@media(min-height:651px){
+ body:not([data-content-id=moen]):has(#contentResult[data-outcome=completed]:not([hidden])) .board>.hero-row:not(.player-hero-row){position:fixed!important;top:12px!important;left:12px!important;right:12px!important;width:auto!important;height:44px!important;min-height:44px!important;z-index:248;margin:0!important}
+ body[data-content-id=moen] #exchangePreview{left:8px;right:auto;width:160px;transform:translateY(-50%);padding:5px}
+ body[data-content-id=moen] #exchangePreview>div{gap:4px}
+ body[data-content-id=moen] #exchangePreview button{min-width:44px;flex:1;padding:2px;font-size:12px}
+}

@@ -1,6 +1,6 @@
 /* Concurrent-machine rAF intervals, not GPU execution or native-device proof. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const{chromium}=require('playwright'),{serve}=require('./capture-r73-mobile');
+const{chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile');
 (async()=>{const s=await serve(),b=await chromium.launch({headless:true});const result=[];
 try{for(const[width,height]of[[1366,768],[390,844]]){const runs=[];for(let run=0;run<3;run++){
  const c=await b.newContext({viewport:{width,height},serviceWorkers:'block'}),p=await c.newPage();await p.addInitScript(()=>localStorage.setItem('cb_guide_done_v1','1'));

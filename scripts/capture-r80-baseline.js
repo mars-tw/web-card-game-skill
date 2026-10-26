@@ -1,6 +1,6 @@
 /* Unedited headless captures: natural player route and explicitly labelled nonlethal QA. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const{chromium}=require('playwright'),{serve}=require('./capture-r73-mobile');
+const{chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile');
 const{playTrialCards,attack}=require('./capture-r78-art');const{setupFixture,series}=require('./capture-r80-baseline-wave');
 const R=path.resolve(__dirname,'..'),O=path.join(R,'docs/art/compare/r80/before'),S=path.join(R,'docs/art/compare/r80/before/store'),W=path.join(R,'docs/art/compare/r80/before/wave');fs.mkdirSync(O,{recursive:true});
 (async()=>{const s=await serve(),b=await chromium.launch({headless:true});const files=[],receipts=[],errors=[];

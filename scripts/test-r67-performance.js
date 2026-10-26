@@ -181,7 +181,7 @@ async function measureFrameP95(chromium, url) {
 
 async function run() {
   let chromium;
-  try { ({ chromium } = require("playwright")); }
+  try { ({ chromium } = require("./playwright-silent")); }
   catch { console.error("Playwright is required."); process.exit(2); }
   const outIndex = process.argv.indexOf("--out");
   const outFile = outIndex >= 0 ? process.argv[outIndex + 1] : "";

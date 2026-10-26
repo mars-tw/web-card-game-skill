@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('./playwright-silent');
 const { serve, open } = require('./capture-r73-mobile');
 let count = 0;
 function check(value, label) { assert.ok(value, label); count++; console.log('  ✓ ' + label); }

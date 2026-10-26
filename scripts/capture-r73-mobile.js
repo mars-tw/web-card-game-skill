@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
+const { chromium } = require('./playwright-silent');
 const root = path.resolve(__dirname, '..');
 function serve() {
   return new Promise(resolve => {

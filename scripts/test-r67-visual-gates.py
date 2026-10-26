@@ -12,7 +12,9 @@ from PIL import Image, ImageChops, ImageFilter, ImageStat
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs" / "evidence" / "R67"
 MANIFEST_PATH = EVIDENCE / "source-manifest.json"
-OUT_PATH = Path(os.environ.get('CARD_EVIDENCE_OUTPUT', EVIDENCE / "gates" / "visual-assets.json"))
+OUT_PATH = Path(os.environ.get('CARD_EVIDENCE_OUTPUT', ROOT / '.audit-tmp' / 'r67' / 'visual-assets.json'))
+if OUT_PATH.resolve().is_relative_to(EVIDENCE.resolve()):
+    raise ValueError('R67 historical evidence is immutable; use a current-round or ignored output path')
 VIEWPORTS = [(1366, 768), (390, 844), (844, 390)]
 
 
@@ -215,7 +217,7 @@ def main() -> None:
     }
     result["pass"] = c2pa_pass and memory_pass and all(item["pass"] for item in battlefields + emblems)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     raise SystemExit(0 if result["pass"] else 1)
 

@@ -2194,6 +2194,9 @@
     handleCoreResult(Core.advanceTurn(game, { phase: "endEnemy" }, rng));
     if (game.over) { render(); return; }
     game.turnCount = (game.turnCount || 1) + 1;
+    const anchorGain=CardContentR14.refill(game);
+    if(anchorGain)log(`雙潮錨回填 ${anchorGain} 格，潮能 6/6；本局補潮已用。`,'me');
+    if(game.content?.id==='twinforecast'&&settleIfGameEnded()){render();return;}
     log("輪到你了。", "me");
     render();
     showTurnBanner("player");
@@ -2219,6 +2222,8 @@
 
   // ===== 渲染 =====
   function render() {
+    // Synchronize the forecast before any button or board preview reads tideMode.
+    if(CardTideContent.direction(game))tideMode=CardTideContent.direction(game);
     set("playerHp", Math.max(0, game.player.hp));
     set("enemyHp", Math.max(0, game.enemy.hp));
     set("playerMana", game.player.mana);
@@ -2288,8 +2293,16 @@
     focusGuideTarget();
     renderTideTrial();
     renderContentBar();
-    CardContentR6.renderSignals(game);CardContentR10.render(game);CardContentR11.render(game);
-    CardContentR6.renderExchange(Core,game,{busy:combatInFlight,cancel:()=>cancelTargeting(),confirm:(a,t)=>resolveAttack(game.player,a,t)});
+    CardContentR6.renderSignals(game);CardContentR10.render(game);CardContentR11.render(game);CardContentR14.render(game);
+    CardContentR6.renderExchange(Core,game,{busy:combatInFlight,cancel:()=>cancelTargeting(),confirm:(a,t)=>resolveAttack(game.player,a,t),refresh:()=>render(),routeHeal:async(a,t)=>{
+      cancelTargeting();
+      if(Core.canTidebreak(game,'player')){castTidebreak('player','flood');while(combatInFlight)await new Promise(r=>setTimeout(r,40));}
+      if(!game.over&&game.player.field.includes(a)&&game.enemy.field.includes(t))await resolveAttack(game.player,a,t);
+    }});
+    CardContentR16.live(game);
+    CardContentR17.live(game);
+    CardContentR18.live(game);
+    syncContentGeometry();
     saveSession();
   }
 
@@ -2424,7 +2437,7 @@
       <div class="frame-sheen" aria-hidden="true"></div>
       <div class="cost">${card.cost}</div>
       ${card.shield ? '<div class="shield-ring"></div><img class="r8-shield-icon" src="../../assets/art/content-r8/divine-shield.webp" alt="聖盾擋一次">' : ""}
-      ${(card.keywords || []).includes("taunt") ? '<div class="taunt-crest" title="嘲諷：必須先攻擊這張卡"><img src="../../assets/art/content-r8/taunt-wall.webp" alt="嘲諷石牆"></div>' : ""}
+      ${(card.keywords || []).includes("taunt") ? '<div class="taunt-crest" title="嘲諷：必須先攻擊這張卡"><img src="../../assets/art/content-r8/taunt-wall.webp" alt="嘲諷石牆"><span>嘲諷</span></div>' : ""}
       <div class="stars">${stars}</div>
       <div class="art${card.image ? "" : " art-fallback"}"${card.image ? "" : ` aria-label="${card.name}・${FACTIONS[card.faction]?.name || "中立"}佔位圖"`}>${art}${factionEmblem}</div>
       <div class="kwrow">${kwBadges}</div>
@@ -2618,6 +2631,7 @@
 
   function handleCoreResult(result) {
     if (!result || !Array.isArray(result.events)) return;
+    CardContentR16.record(game,result);
     CardContentR12.record(game,result);
     const tidalImpact = result.events.some(e=>e.type==='tidebreak'||e.type==='tideEbb');
     for(const key of ['player','enemy']) {
@@ -2710,7 +2724,10 @@
           flashKeyword("enemyHero", "滿潮！");
         }
       } else if (event.type === "heroDamage") {
-        if (!tidalImpact) floatDamage(event.defenderSide === "enemy" ? "enemyHero" : "playerHero", event.amount);
+        if (!tidalImpact&&event.source!=='回潮反攻餘波') floatDamage(event.defenderSide === "enemy" ? "enemyHero" : "playerHero", event.amount);
+        if(event.source==='回潮反攻餘波'){
+          set('playerHp',game.player.hp);renderTide();CardContentR18.live(game);CardContentR11.updateMoen(game);
+        }
         playSound("hurt");
         if ((event.amount || 0) >= 4) screenShake();
         if(event.defenderSide==='enemy')CardContentR10.react(game,game.enemy.hp<=0);
@@ -4283,20 +4300,26 @@
   }
   function drawContent() {
     const d=CardTideContent.get(contentSelection), puzzle=CardTideContent.isPuzzle(d.id);
-    const tab=puzzle?'puzzles':d.id;
+    const tab=puzzle?'puzzles':d.id==='twinforecast'?'forecast':d.id;
     document.querySelectorAll('[data-content-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.contentTab===tab)));
     document.getElementById('contentName').textContent=d.name;
     document.getElementById('contentGoal').textContent=d.goal;
     document.getElementById('contentHint').textContent='';
     let reveal=document.getElementById('contentReveal');
     if(!reveal){reveal=document.createElement('button');reveal.id='contentReveal';reveal.type='button';document.getElementById('contentHint').after(reveal);}
-    reveal.textContent='查看觀察提示';let hintLevel=0;
-    reveal.onclick=()=>{hintLevel++;document.getElementById('contentHint').textContent=hintLevel===1?d.hint:CardContentR9.solutions[d.id]||d.hint;reveal.textContent=hintLevel===1?'再看解法':'解法已顯示';};
+    reveal.textContent='查看觀察提示';
+    let solution=document.getElementById('contentSolution');
+    if(!solution){solution=document.createElement('button');solution.id='contentSolution';solution.type='button';reveal.after(solution);}
+    solution.textContent='查看完整解法';
+    reveal.onclick=()=>{document.getElementById('contentHint').textContent=[CardContentR11.questions[d.id],CardContentR16.lessons[d.id]?.[1]].filter(Boolean).join(' ')||d.hint;};
+    solution.onclick=()=>{document.getElementById('contentHint').textContent=CardContentR9.solutions[d.id]||d.hint;};
     const done=contentProgress().completed;
     const count=CardTideContent.counts(contentProgress());
     document.getElementById('contentProgress').textContent=`六道已解 ${count.puzzles}/6 · 複驗 ${count.verification}/1${done.includes(d.id)?' · 本題已完成':''}。試用卡不計戰績。`;
     document.getElementById('contentArt').src=d.id==='moen'?'../../assets/art/content-r10/moen-ready.webp':'../../assets/art/content-r1/tide-study.webp';
     document.getElementById('contentArt').alt=d.id==='moen'?'潮間仲裁者茉恩':'銅製三潮儀與六張海藏牌';
+    if(d.id==='twinforecast'){document.getElementById('contentArt').src=CardContentR14.art;document.getElementById('contentArt').alt='以銅鏈相連的漲潮錨與護航錨';}
+    let twin=document.getElementById('contentTwin');if(!twin){twin=document.createElement('button');twin.id='contentTwin';twin.type='button';document.getElementById('contentVerify').after(twin);}twin.hidden=tab!=='forecast';twin.textContent=d.id==='twinforecast'?'返回原版潮汐預報':'新航題：雙潮錨';twin.onclick=()=>{contentSelection=d.id==='twinforecast'?'forecast':'twinforecast';drawContent();};
     const list=document.getElementById('contentPuzzles');list.replaceChildren();
     if(puzzle)CardTideContent.PUZZLES.forEach((item,i)=>{
       const b=document.createElement('button');b.type='button';b.dataset.puzzle=item.id;b.textContent=`${i+1} · ${item.name}${done.includes(item.id)?' ✓':''}`;b.setAttribute('aria-pressed',String(item.id===d.id));b.onclick=()=>{contentSelection=item.id;drawContent();};list.appendChild(b);
@@ -4315,6 +4338,7 @@
     document.getElementById('contentResultRetry').disabled=false;document.getElementById('contentResultRetry').textContent='立即重試';
     const previous=sessionReady;sessionReady=false;newGame();stopGuide(false);hideVsIntro();hideMulliganButton();
     CardTideContent.setup(game,id,CARD_POOL);game.content.harborBoss=harborBoss;contentSelection=id;
+    if(CardContentR16.lessons[id])game.content.r16Retries=CardContentR16.begin(localStorage.getItem(CardContentR16.KEY),id);
     if(id==='moen'){
       game.content.returning=contentProgress().completed.includes('moen');
       game.opponent={id:'op_moen',name:'茉恩',heroCardId:'heroMoenTidearbiter'};game.opponentId='op_moen';game.opponentName=game.opponent.name;game.opponentEmoji='';
@@ -4322,7 +4346,7 @@
     applyOpponentPortrait(game.opponent);applyBattlefieldScene({id:'tidebreak-confluence',advance:false});
     tideMode=CardTideContent.direction(game)||'flood';sessionReady=previous;
     document.getElementById('log').textContent='';log(CardTideContent.get(id).goal,'me');render();
-    if(id==='forecast')openForecast();
+    if(game.forecast)openForecast();
     CardContentR6.entrance(game);
   }
   function startForecastFree() {
@@ -4332,6 +4356,7 @@
   }
   function contentInstruction() {
     if(!game.content)return '';
+    if(game.selected&&game.enemy.field.length)return game.content.id==='moen'?'確認交換或返回盤面':'確認交換或取消';
     if(game.selected||game.pendingSpell||game.pendingBattlecry)return targetStatusText();
     const d=CardTideContent.get(game.content.id);
     if(d.id!=='moen')return d.goal;
@@ -4347,13 +4372,13 @@
   function renderContentBar() {
     syncContentShell();
     document.body.dataset.contentActive=String(!!(game.content||game.forecast)&&!game.over);
-    document.body.dataset.contentId=game.content?.id||(game.forecast?'forecast':'');
+    document.body.dataset.contentId=game.forecast?'forecast':game.content?.id||'';
     const bar=document.getElementById('contentBar');bar.hidden=!(game.content||game.forecast)||game.over;
     renderMoenStage();
     if(bar.hidden)return;
     const d=CardTideContent.get(game.content?.id);document.getElementById('contentBarTitle').textContent=d?.name||'潮汐預報';
     const forecast=CardTideContent.direction(game);
-    document.getElementById('contentBarGoal').textContent=game.forecast?`第 ${game.turnCount} 回合 · ${forecast?forecast==='ebb'?'退潮護航':'漲潮破陣':'自由潮向'} · ${game.forecast.reversed?'反轉已用':'可反轉一次'}`:contentInstruction();
+    document.getElementById('contentBarGoal').textContent=game.forecast?`第 ${game.turnCount} 回合 · ${forecast?forecast==='ebb'?'退潮護航':'漲潮破陣':'自由潮向'} · ${game.forecast.reversed?'反轉已用':game.forecast.linked&&game.content?.twinCasts?.length?'首潮已施放・反轉鎖定':'可反轉一次'}`:contentInstruction();
     document.getElementById('contentHelp').textContent=game.forecast?'潮汐預報':'目標／提示';
     document.getElementById('forecastReversal')?.remove();
     if(game.forecast?.reversed){
@@ -4385,18 +4410,23 @@
     const d=CardTideContent.get(game.content.id);
     const progress=CardTideContent.complete(contentProgress(),d.id);if(win&&d.id==='moen'&&game.content.harborBoss)progress.harborBossCleared=true;
     const saved=win?writeStorage(CardTideContent.KEY,JSON.stringify(progress),'研習進度儲存'):true;
+    if(CardContentR16.lessons[d.id]){const practice=CardContentR16.finishPractice(localStorage.getItem(CardContentR16.KEY),d.id,win);game.content.r16Practice=practice.result;writeStorage(CardContentR16.KEY,JSON.stringify(practice.progress),'殘局重試紀錄');}
     document.getElementById('contentResultTitle').textContent=win?'通關':'再試一次';
     document.getElementById('contentResultName').textContent=d.name;
     document.getElementById('contentResult').dataset.outcome=win?'completed':'failed';
     if(game.content.id==='moen'&&win){art.hidden=false;}
     document.getElementById('contentResultText').textContent=(win?(game.content.id==='moen'?CardContentR11.closingLine(game)+' '+CardContentR11.recap(game):summary?.line||d.lesson):CardTideContent.failure(game))+(saved?'':' 進度未能儲存，請檢查裝置空間。');
     CardContentR12.result(game,win);
+    CardContentR15.result(game,win,CARD_POOL);
     if(!win)for(const caption of recap.querySelectorAll('figcaption'))caption.prepend(document.createTextNode('重試目標 · '));
     const i=CardTideContent.PUZZLES.indexOf(d),verify=win&&i===5&&CardTideContent.unlocked(progress);
     let next=document.getElementById('contentNext');
     if(!next){next=document.createElement('button');next.id='contentNext';next.type='button';next.className='content-primary';document.querySelector('#contentResult footer').appendChild(next);}
     next.textContent=i>=0&&i<5?'下一道':verify?'下一道：保4血':'返回選題';
     if(next.textContent==='返回選題')next.remove();
+    CardContentR16.result(game,win);
+    CardContentR17.result(game,win);
+    CardContentR18.result(game,win);
     document.body.dataset.contentStage='';document.body.dataset.contentActive='false';document.getElementById('moenTideMeter')?.remove();document.getElementById('endTurnLockReason')?.remove();
     CardContentR6.renderSignals(game);CardContentR6.renderExchange(Core,game,{busy:true});renderMoenStage();CardContentR10.render(game);CardContentR11.render(game);
     next.onclick=()=>{if(combatInFlight)return;i>=0&&i<5?startContent(CardTideContent.PUZZLES[i+1].id):verify?startContent('undertow'):openContent();};
@@ -4408,8 +4438,9 @@
     const panel=document.getElementById('forecastPanel');panel.dataset.gesture=f.reversed?'applied':'idle';
     const suggested=Math.max(1,Math.min(2,game.turnCount-1));
     document.getElementById('forecastRule').textContent=f.reversed?(CardContentR10.canUndo(game)?'已套用（已改向）・繼續對戰前可撤回。':'已鎖定（不能改）・依新潮向對戰。'):game.turnCount>3?'第 4 回合起，自由選潮向。':'反轉（改潮向）一次・按住看・移出取消。';
+    if(f.linked)document.getElementById('forecastRule').textContent=game.turnCount>1||game.content?.twinCasts?.length?'首潮已施放，連動鎖定；第二回合補潮，第三回合可收尾。':f.reversed?'反轉已用・兩潮已對調・繼續前可撤回。':'可反轉 1 次：兩潮同改；第2回合補潮一次。';
     const compare=document.getElementById('forecastCompare');
-    const comparison=(i,held=false)=>CardContentR12.forecastView(game,i,held);
+    const comparison=(i,held=false)=>{CardContentR12.forecastView(game,i,held);syncContentGeometry();};
     const rounds=document.getElementById('forecastRounds');rounds.replaceChildren();
     game.forecast.directions.forEach((mode,i)=>{
       const wrap=document.createElement('div');wrap.className='forecast-round';
@@ -4417,12 +4448,13 @@
       const title=document.createElement('strong'),value=document.createElement('span'),tip=document.createElement('small');title.textContent=`第 ${i+1} 回合${i===game.turnCount-1?' · 現在':''}`;value.textContent=mode==='ebb'?'退潮護航':'漲潮破陣';
       const past=i<game.turnCount-1,guide=!f.reversed&&!past&&i===suggested;
       tip.textContent=f.reversed&&mode!==f.original[i]?'已套用・'+(mode==='ebb'?'退潮':'漲潮'):past?'已過':f.reversed?'未改向':guide?'按住改向':'可改一次';b.append(title,value,tip);const ring=document.createElement('i');ring.className='r11-hold-ring';ring.setAttribute('aria-hidden','true');b.appendChild(ring);b.classList.toggle('forecast-current',i===game.turnCount-1);b.classList.toggle('forecast-guide',guide);
-      b.disabled=f.reversed||past;
+      b.disabled=f.reversed||past||!!(f.linked&&(i>1||game.turnCount>1||game.content?.twinCasts?.length));
+      if(f.linked&&i===2){value.textContent='自由選潮';tip.textContent='無法反轉';}
       let cancelled=false,holdFrame=0,holdStart=0;
       const stopRing=()=>{cancelAnimationFrame(holdFrame);b.style.removeProperty('--r12-hold');delete b.dataset.holdPercent;};
       const tick=()=>{if(!b.classList.contains('forecast-press'))return;const pct=Math.min(100,Math.round((performance.now()-holdStart)/10));b.style.setProperty('--r12-hold',pct*3.6+'deg');b.dataset.holdPercent=String(pct);const cue=document.getElementById('forecastHoldCue');if(cue)cue.textContent='按住中 '+pct+'%・放開套用／移出取消';holdFrame=requestAnimationFrame(tick);};
       b.onpointerdown=()=>{if(!b.disabled){cancelled=false;panel.dataset.gesture='holding';document.getElementById('forecastCancelZone').textContent='拖到此處取消';b.classList.add('forecast-press');holdStart=performance.now();tick();tip.textContent='放開改'+(mode==='flood'?'退潮':'漲潮');comparison(i,true);}};
-      const cancel=()=>{stopRing();document.getElementById('forecastHoldCue').textContent='';cancelled=true;panel.dataset.gesture='cancelled';document.getElementById('forecastCancelZone').textContent='已取消・原潮向保留';b.classList.remove('forecast-press');tip.textContent='已取消';comparison(i);document.getElementById('forecastRule').textContent='已取消：潮向未改・剩餘 1 次。';};
+      const cancel=()=>{stopRing();document.getElementById('forecastHoldCue').textContent='';cancelled=true;panel.dataset.gesture='cancelled';document.getElementById('forecastCancelZone').textContent='已取消・原潮向保留';b.classList.remove('forecast-press');tip.textContent='已取消';comparison(f.linked?game.turnCount-1:i);document.getElementById('forecastRule').textContent='已取消：潮向未改・剩餘 1 次。';};
       b.onpointercancel=cancel;b.onpointerleave=()=>{if(b.classList.contains('forecast-press'))cancel();};
       b.onpointermove=event=>{if(!b.classList.contains('forecast-press'))return;const r=b.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)cancel();};
       b.onclick=event=>{stopRing();if(combatInFlight||(cancelled&&event.detail!==0))return;if(CardTideContent.reverse(game,i)){CardContentR10.remember(game,i);const p=contentProgress();p.forecastUses++;writeStorage(CardTideContent.KEY,JSON.stringify(p),'預報反轉紀錄');render();openForecast();saveSession();}};
@@ -4430,10 +4462,10 @@
       if(past){wrap.classList.add('forecast-locked');wrap.tabIndex=0;wrap.setAttribute('role','button');wrap.setAttribute('aria-label',`第 ${i+1} 回合已鎖定，查看原因`);const reason=()=>{document.getElementById('forecastRule').textContent=`第 ${i+1} 回合已過，不能改寫（時機不符）。`;wrap.dataset.explained='true';};wrap.onclick=reason;wrap.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reason();}};}
       rounds.appendChild(wrap);
     });
-    const changed=f.directions.findIndex((x,i)=>x!==f.original[i]),i=changed<0?Math.max(1,Math.min(2,game.turnCount-1)):changed;
+    const changed=f.directions.findIndex((x,i)=>x!==f.original[i]),i=f.linked?Math.min(2,game.turnCount-1):changed<0?Math.max(1,Math.min(2,game.turnCount-1)):changed;
     comparison(i);
     document.getElementById('forecastUndo')?.remove();if(CardContentR10.canUndo(game)){const undo=document.createElement('button');undo.id='forecastUndo';undo.type='button';undo.textContent='撤回反轉';document.getElementById('forecastClose').before(undo);undo.onclick=()=>{if(combatInFlight||!CardContentR10.revert(game))return;const p=contentProgress();p.forecastUses=Math.max(0,p.forecastUses-1);writeStorage(CardTideContent.KEY,JSON.stringify(p),'撤回預報');render();openForecast();document.getElementById('forecastRule').textContent='已撤回：原潮向與反轉額度已恢復。';saveSession();};}
-    document.getElementById('forecastPanel').hidden=false;CardContentR11.positionForecast();document.getElementById('forecastClose').focus();
+    document.getElementById('forecastPanel').hidden=false;CardContentR18.forecast(game);syncContentGeometry();document.getElementById('forecastClose').focus();
   }
   async function scriptedContentTurn() {
     const ref=game;handleCoreResult(Core.advanceTurn(game,{phase:'startEnemy'},rng));render();
@@ -4448,7 +4480,7 @@
       while(game===ref&&combatInFlight)await new Promise(r=>setTimeout(r,40));
     }
     if(game!==ref||game.over)return;
-    if(game.content.id==='forecast'&&game.turnCount<=2){
+    if(['forecast','twinforecast'].includes(game.content.id)&&game.turnCount<=2){
       log('預報守備前兩輪留守；你可以保留滿潮，等指定回合再施放。','ai');endAiTurn();render();return;
     }
     if(game.content.id==='moen'&&game.content.returning&&game.turnCount===2&&!CardContentR9.returnCompleted(game)){
@@ -4456,8 +4488,10 @@
       if(CardContentR9.returnCanHeal(game)){
       const before=game.enemy.hp;game.enemy.hp=Math.min(game.enemy.maxHp,before+2);game.content.returnHeal=true;
       game.content.returnHealAmount=game.enemy.hp-before;
+      CardContentR16.record(game,{ok:true,events:[{type:'heroHeal',side:'enemy',amount:game.content.returnHealAmount,source:'追加治療'}]});
+      CardContentR16.spendReturn(game);
       CardContentR6.heal(game,game.enemy.hp-before,before,game.enemy.hp);log(`回潮二式：茉恩再次治療自己，${before} → ${game.enemy.hp} 血。`,'ai');render();await new Promise(r=>setTimeout(r,800));
-      }else{game.content.returnHeal=false;log('敵潮未滿2格，回潮二式的追加治療已阻止。','me');render();}
+      }else{game.content.returnHeal=false;CardContentR18.protect(game);log('敵潮未滿2格，回潮二式的追加治療已阻止。','me');render();}
     }
     if(game.content.id==='moen'&&game.turnCount===1){log('茉恩留下騎士的聖盾，這回合留守；下一輪才出擊。','ai');endAiTurn();render();return;}
     const knight=game.enemy.field.find(c=>c.id==='knight'&&c.canAttack);
@@ -4472,15 +4506,25 @@
     if(game!==ref||game.over)return;
     endAiTurn();render();
   }
-  function installContent() {
-    const measureContent=()=>{
+  function syncContentGeometry(){
       CardContentR11.render(game);
-      document.body.style.setProperty('--r8-content-top',`${document.getElementById('contentBar').getBoundingClientRect().bottom+8}px`);
+      const top=`${document.getElementById('contentBar').getBoundingClientRect().bottom+8}px`;
+      if(document.body.style.getPropertyValue('--r8-content-top')!==top)document.body.style.setProperty('--r8-content-top',top);
       const sheet=document.querySelector('#forecastPanel .content-sheet');
-      if(sheet?.getClientRects().length){document.body.style.setProperty('--r9-panel-reserve',`${document.documentElement.clientHeight-sheet.getBoundingClientRect().top+8}px`);CardContentR11.positionForecast();}
-    };
-    new ResizeObserver(measureContent).observe(document.getElementById('contentBar'));
-    new ResizeObserver(measureContent).observe(document.querySelector('#forecastPanel .content-sheet'));
+      if(sheet?.getClientRects().length){const reserve=`${document.documentElement.clientHeight-sheet.getBoundingClientRect().top+8}px`;if(document.body.style.getPropertyValue('--r9-panel-reserve')!==reserve)document.body.style.setProperty('--r9-panel-reserve',reserve);CardContentR11.positionForecast();}
+      if(game?.content?.id==='moen'&&!game.over)CardContentR6.renderMoen(game);
+      CardContentR9.render(game);
+      CardContentR6.positionExchange();
+  }
+  function installContent() {
+    const measureContent=syncContentGeometry;
+    // Rendering the observed bar inside ResizeObserver can resize it again in
+    // the same delivery cycle. Coalesce writes into the next frame instead.
+    let contentMeasureFrame=0;
+    const scheduleContentMeasure=()=>{if(contentMeasureFrame)return;contentMeasureFrame=requestAnimationFrame(()=>{contentMeasureFrame=0;measureContent();});};
+    new ResizeObserver(scheduleContentMeasure).observe(document.getElementById('contentBar'));
+    new ResizeObserver(scheduleContentMeasure).observe(document.querySelector('#forecastPanel .content-sheet'));
+    window.addEventListener('resize',scheduleContentMeasure,{passive:true});
     const offline=document.getElementById('offlineStatus');
     const updateOffline=()=>{offline.hidden=navigator.onLine;document.body.dataset.offline=String(!navigator.onLine);};
     window.addEventListener('online',updateOffline);window.addEventListener('offline',updateOffline);updateOffline();

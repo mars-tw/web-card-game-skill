@@ -1,5 +1,5 @@
 const fs=require('node:fs');const path=require('node:path');
-const {chromium}=require('playwright');const {serve}=require('./capture-r73-mobile');
+const {chromium}=require('./playwright-silent');const {serve}=require('./capture-r73-mobile');
 (async()=>{
  const server=await serve(),browser=await chromium.launch({headless:true});const results=[];
  try {

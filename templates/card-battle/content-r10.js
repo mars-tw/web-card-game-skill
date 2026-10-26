@@ -7,7 +7,7 @@
   const combatStamp=g=>JSON.stringify(['player','enemy'].map(s=>[g[s].hp,g[s].mana,g[s].tide,g[s].hand.map(c=>c.uid),g[s].field.map(c=>[c.uid,c.health,c.shield,c.canAttack])]));
   function remember(g,index){undo.set(g,{index,round:g.turnCount,stamp:combatStamp(g)});}
   function canUndo(g){const u=undo.get(g);return !!u&&g.forecast?.reversed&&u.round===g.turnCount&&g.turn==='player'&&!g.over&&u.stamp===combatStamp(g);}
-  function revert(g){if(!canUndo(g))return false;const u=undo.get(g);g.forecast.directions[u.index]=g.forecast.original[u.index];g.forecast.reversed=false;undo.delete(g);return true;}
+  function revert(g){if(!canUndo(g))return false;const u=undo.get(g);for(const i of g.forecast.linked?[0,1]:[u.index])g.forecast.directions[i]=g.forecast.original[i];g.forecast.reversed=false;undo.delete(g);return true;}
   function seal(g){undo.delete(g);}
   function react(g,defeated=false){
     if(g.content?.id!=='moen')return;

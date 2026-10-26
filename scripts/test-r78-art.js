@@ -1,6 +1,6 @@
 /* R78 acceptance: real five-card trial; separately labelled nonlethal/water QA. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright'),{serve}=require('./capture-r73-mobile');
+const {chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile');
 const {playTrialCards}=require('./capture-r78-art');
 const out=path.resolve(__dirname,'../docs/evidence/r78-art');fs.mkdirSync(out,{recursive:true});
 (async()=>{const s=await serve(),b=await chromium.launch({headless:true});let passed=0;const results=[],errors=[];

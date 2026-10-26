@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright'),{serve}=require('./capture-r73-mobile');
+const {chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile');
 const out=path.resolve(__dirname,'../docs/art/compare/r77/wave');fs.mkdirSync(out,{recursive:true});
 (async()=>{const s=await serve(),b=await chromium.launch({headless:true});const results=[];
 try{for(const [width,height,scale] of [[390,844,1],[430,932,3]]){

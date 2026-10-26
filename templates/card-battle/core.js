@@ -1051,7 +1051,7 @@
     if (tideOf(side) < TIDE_MAX) return fail("tideNotFull", events, { tide: tideOf(side) });
     const mode = (action && action.mode) || "flood";
     if (mode !== "flood" && mode !== "ebb") return fail("invalidTideMode", events);
-    const forecastMode = sideKey === 'player' && state.forecast?.directions?.[state.turnCount - 1];
+    const forecastMode = sideKey === 'player' && !(state.forecast?.linked && state.turnCount >= 3) && state.forecast?.directions?.[state.turnCount - 1];
     if (forecastMode && mode !== forecastMode) return fail("forecastDirection", events);
     const opponent = getOpponent(state, sideKey);
     side.tide = 0;

@@ -159,7 +159,7 @@ async function auditPage(page) {
 
 async function run() {
   let chromium;
-  try { ({ chromium } = require("playwright")); }
+  try { ({ chromium } = require("./playwright-silent")); }
   catch { console.error("需要 devDependency: playwright"); process.exit(2); }
 
   const server = await startServer();

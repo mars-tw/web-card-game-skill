@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('./playwright-silent');
 const { serve } = require('./capture-r73-mobile');
 const { attack } = require('./capture-r75-art');
 const out = path.resolve(__dirname,'../docs/evidence/r75-art');

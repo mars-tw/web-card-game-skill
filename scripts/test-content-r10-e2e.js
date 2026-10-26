@@ -1,5 +1,5 @@
 /* Real player DOM inputs; game state is only read, never injected. */
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('playwright'),{serve}=require('./capture-r73-mobile'),C=require('../templates/card-battle/tide-puzzles'),{select,idle,attack,face,cast,nextTurn,playPuzzle}=require('./content-r2-helpers');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('./playwright-silent'),{serve}=require('./capture-r73-mobile'),C=require('../templates/card-battle/tide-puzzles'),{select,idle,attack,face,cast,nextTurn,playPuzzle}=require('./content-r2-helpers');
 const O=path.resolve(__dirname,'../docs/content/r10');fs.mkdirSync(O,{recursive:true});let checks=0;const geometry=[],errors=[],shots=[];
 const check=(x,m)=>{assert.ok(x,m);checks++;console.log('PASS',m);};
 const data=p=>p.evaluate(()=>{const g=window.__test.game();return JSON.parse(JSON.stringify({round:g.turnCount,turn:g.turn,content:g.content,enemyHp:g.enemy.hp,playerHp:g.player.hp,enemyTide:g.enemy.tide,enemy:g.enemy.field,player:g.player.field,forecast:g.forecast}));});
