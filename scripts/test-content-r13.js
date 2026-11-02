@@ -27,4 +27,4 @@ R.record(overkill,Core.resolveAttack(overkill,{attackerSide:'enemy',attackerUid:
 check(R.knightCostText(overkill).includes('＝6 傷；原 4 血，已退場'),'overkill is described as six damage, never a false 4-6=0 equation');
 const unchanged=S.encode(overkill);R.knightCostText(overkill);check(S.encode(overkill)===unchanged,'cost rendering never changes the saved combat state');
 check(fs.readFileSync('templates/card-battle/content-r13.css','utf8').includes('12px'),'forecast explicit inset');
-check(require('../package').version==='0.31.0','R13 version');console.log('VERIFIED R13',checks,'checks');
+check(require('../package').version==='0.32.0','R13 version');console.log('VERIFIED R13',checks,'checks');

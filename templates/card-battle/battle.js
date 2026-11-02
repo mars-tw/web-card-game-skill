@@ -2287,6 +2287,14 @@
           game.player.field.some((m) => m.canAttack && !m._cantAttackThisTurn);
       }
       btn.classList.toggle("glow", !btn.disabled && !hasActions);
+      // R81：對手行動時直接說「對手回合」，不再只把同一顆按鈕變灰。
+      const enemyActing = game.turn !== "player" && !game.over;
+      const label = enemyActing ? "對手回合…" : "結束回合 ▶";
+      if (btn.dataset.r81State !== (enemyActing ? "enemy" : "player") || btn.textContent !== label) {
+        btn.dataset.r81State = enemyActing ? "enemy" : "player";
+        if (!btn.querySelector("#endTurnLockReason")) btn.textContent = label;
+        btn.setAttribute("aria-label", enemyActing ? "對手回合中，請稍候" : "結束回合");
+      }
     }
     updateHintButton();
     renderQuests();
@@ -2443,6 +2451,7 @@
       <div class="kwrow">${kwBadges}</div>
       <div class="cardname">${card.name}${card.foil ? " ✦" : ""}${card.tide ? " ≋" : ""}</div>
       <div class="cardtext">${card.text || ""}</div>
+      <div class="r81-brief" aria-hidden="true">${typeof CardR81 !== "undefined" ? CardR81.brief(card).split("·").filter(Boolean).map((t) => `<span>${t}</span>`).join("") : ""}</div>
       <div class="stats">
         <div class="atk">${card.attack ?? ""}</div>
         <div class="hp ${card.health < card.maxHealth ? "hurt" : ""}">${card.health ?? ""}</div>
