@@ -112,3 +112,7 @@ AI 生成素材可能仍受生成服務條款、商標、肖像及各地法律�
 
 - `image_gen.imagegen` 編輯兩張既有茉恩分支插圖，以 `assets/cards/knight.png` 統一黑甲紅羽、暗紅披風及狼紋盾；保留兩路不同姿勢。模型 slug 未公開。
 - 原圖位於 `docs/art/source/content-r13/`，WebP 位於 `assets/art/content-r13/`；完整提示詞及 SHA-256 見 `docs/art/PROMPTS_CONTENT_R13.json`、`ASSET_MANIFEST_CONTENT_R13.json`。WebP 僅作編碼，隨本 MIT 專案提供，沒有新增第三方素材或 SDK。
+
+## 遊戲圖示
+
+新版圖示以 OpenAI ImageGen 製作。各尺寸以 sharp 輸出。生成提示、原圖及各尺寸的 SHA-256 見 [圖示來源](assets/icons/ICON_SOURCE.json)。

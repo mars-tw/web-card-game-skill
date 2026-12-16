@@ -34,5 +34,5 @@ for(const d of C.PUZZLES){
  const decoded=S.decode(S.encode(g),pool);check(decoded.content.r19HeroHistory[0].to===7,'damage history survives checkpoint');
  decoded.content.r19HeroHistory[0].to=-1;check(!S.decode(S.encode(decoded),pool),'invalid negative history rejected');
 }
-check(require('../package').version==='0.33.0','release version 0.33.0');
+check(require('../package').version==='0.34.0','release version 0.34.0');
 console.log('VERIFIED R19 rules',checks);

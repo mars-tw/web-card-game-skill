@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon-180.png">
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<link rel="manifest" href="../manifest.webmanifest?v=card-battle-r82-v1" />
+<link rel="manifest" href="../manifest.webmanifest?v=card-battle-r84-v1" />
 <meta name="theme-color" content="#f59e0b" />
 <title>裂潮卡牌 TIDEREND CARDS</title>
 <script>
   (() => {
-    const CACHE_VERSION = "card-battle-r82-v1";
+    const CACHE_VERSION = "card-battle-r84-v1";
     const SW_AUTO_RELOAD_WINDOW_MS = 15000;
     const SW_AUTO_RELOAD_KEY = "card_sw_auto_reload_content_r6_v1";
     const swPageLoadedAt = Date.now();
@@ -146,13 +150,13 @@
     .swatch { width: 22px; height: 22px; }
   }
 </style>
-<link rel="stylesheet" href="r75-theme.css?v=card-battle-r82-v1">
-<link rel="stylesheet" href="r76-art.css?v=card-battle-r82-v1">
+<link rel="stylesheet" href="r75-theme.css?v=card-battle-r84-v1">
+<link rel="stylesheet" href="r76-art.css?v=card-battle-r84-v1">
 <style>body[data-full-bleed="true"] .tabbar { display:none; }</style>
 </head>
 <body>
   <nav class="tabbar" role="tablist" aria-label="主要模式">
-    <span class="brand"><img class="brand-icon" src="../assets/art/r76/app-icon.webp?v=cf49881d" alt=""><span class="brand-text"><span class="brand-zh">裂潮卡牌</span><span class="brand-en">TIDEREND</span></span></span>
+    <span class="brand"><img class="brand-icon" src="../assets/icons/icon-192.png" alt=""><span class="brand-text"><span class="brand-zh">裂潮卡牌</span><span class="brand-en">TIDEREND</span></span></span>
     <button class="tab active" id="tabBattle" data-target="battle" role="tab" aria-selected="true" aria-controls="battle"><img class="r75-icon" src="../assets/art/r76/icon-battle.webp?v=9d522ef8" alt="">對戰</button>
     <button class="tab" id="tabPack" data-target="pack" role="tab" aria-selected="false" aria-controls="pack"><img class="r75-icon" src="../assets/art/r76/icon-cards.webp?v=2c73e532" alt="">開卡包</button>
 
@@ -254,7 +258,7 @@
     }));
 
     const pwaState = { skippedForWebdriver: false, registered: false, updatePrompted: false, version: "", checking: false };
-    const CACHE_VERSION = window.__CARD_CACHE_VERSION || "card-battle-r82-v1";
+    const CACHE_VERSION = window.__CARD_CACHE_VERSION || "card-battle-r84-v1";
     const SW_AUTO_RELOAD_WINDOW_MS = window.__CARD_SW_BOOT?.SW_AUTO_RELOAD_WINDOW_MS || 15000;
     const SW_AUTO_RELOAD_KEY = window.__CARD_SW_BOOT?.SW_AUTO_RELOAD_KEY || "card_sw_auto_reload_content_r6_v1";
     function swUrl() { return new URL(`../sw.js?v=${CACHE_VERSION}`, location.href).toString(); }

@@ -154,3 +154,9 @@ npm run test:rwd
 
 - 原始碼採 [MIT License](LICENSE)，© 2026 mars-tw。
 - AI 卡面、背景、專案圖像、系統字型與第三方開發工具的盤點見 [CREDITS.md](CREDITS.md)。
+
+## 隱私與客服
+
+[隱私政策](https://mars-tw.github.io/web-card-game-skill/privacy.html) · [遊戲支援](https://mars-tw.github.io/web-card-game-skill/support.html)
+
+網頁版不含廣告。iOS 版提供自選獎勵廣告，離線時仍可進行單人遊戲。

@@ -2,8 +2,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),R=require('../t
 global.CardTideContent=C;
 let checks=0;function check(v,m){assert.ok(v,m);checks++;}
 for(const d of C.PUZZLES){const g={content:{id:d.id,r13Steps:['交換','施潮']},player:{field:[],tide:0},enemy:{hp:1,field:[{name:'獅鷲騎士',health:2}]}};const lines=R.feedback(g);check(lines.length===3&&lines[0].includes('第 2 步'),d.id+' step');check(lines[1].includes('獅鷲 2 血'),d.id+' real survivor');check(!lines[2].includes(R.hints[d.id])&&lines[2].includes('觀察提示'),d.id+' failure offers opt-in observation rather than automatic solution');}
-check(require('../package.json').version==='0.33.0','version');
-for(const ext of ['js','css'])check(fs.readFileSync('sw.js','utf8').includes('content-r17.'+ext+'?v=card-battle-r82-v1'),'offline '+ext);
+check(require('../package.json').version==='0.34.0','version');
+for(const ext of ['js','css'])check(fs.readFileSync('sw.js','utf8').includes('content-r17.'+ext+'?v=card-battle-r84-v1'),'offline '+ext);
 check(fs.readFileSync('scripts/test-r67-visual-gates.py','utf8').includes("ROOT / '.audit-tmp' / 'r67' / 'visual-assets.json'"),'validation output is untracked');
 const vm=require('node:vm'),Core=require('../templates/card-battle/core'),R16=require('../templates/card-battle/content-r16');
 const context={};vm.createContext(context);vm.runInContext(fs.readFileSync('templates/card-battle/cards.js','utf8')+';this.pool=CARD_POOL',context);

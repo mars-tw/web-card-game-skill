@@ -31,7 +31,7 @@ for(const branch of ['triggered','prevented']){
  check(hit.ok&&g.content.r18Choice==='triggered'&&g.player.hp===20,'changing plan through a real lethal exchange clears the stale prevention instruction without premature hero cost');
 }
 for(const d of C.PUZZLES)check(R.goals[d.id]&&!R.goals[d.id].includes('。'),'six one-line objectives '+d.id);
-check(require('../package.json').version==='0.33.0','version 0.33.0');
-const sw=fs.readFileSync('sw.js','utf8');check(['js','css'].every(ext=>sw.includes('content-r18.'+ext+'?v=card-battle-r82-v1')),'new UI is offline precached');
+check(require('../package.json').version==='0.34.0','version 0.34.0');
+const sw=fs.readFileSync('sw.js','utf8');check(['js','css'].every(ext=>sw.includes('content-r18.'+ext+'?v=card-battle-r84-v1')),'new UI is offline precached');
 const silent=fs.readFileSync('scripts/playwright-silent.js','utf8');check(silent.includes('headless:true')&&silent.includes('--mute-audio'),'all local browser launch options force silent headless');
 console.log('VERIFIED R18 rules',checks);

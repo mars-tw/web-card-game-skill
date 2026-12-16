@@ -75,3 +75,22 @@ dialog button { background:#da8a6d;color:#10152d;border-color:#da8a6d;min-height
   .harbor-banner .harbor-logo { height:20%; max-height:20%; width:min(420px,85%); object-position:left center; }
   .harbor-banner .harbor-navigator { height:78%; }
 }
+
+.about-game{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.about-game a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;color:#a9efe3;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+
+.harbor-banner .harbor-logo {
+  margin:0; display:flex; align-items:center; gap:.32em; color:#ffefc9;
+  width:max-content; height:auto; max-height:none; font-size:clamp(32px,4.6vw,62px);
+  font-family:"Songti TC","Noto Serif TC","PMingLiU",serif; font-weight:900;
+  line-height:1.12; letter-spacing:.065em; white-space:nowrap;
+  text-shadow:0 2px #8f5138,0 4px #10152d,0 0 12px #10152d;
+}
+.harbor-logo img { width:1.55em; height:1.55em; border-radius:23%; box-shadow:0 0 0 1px #ffd997ab,0 4px 14px #0b0f29aa }
+.harbor-logo small { display:block; font:800 .29em/1.35 system-ui,sans-serif; letter-spacing:.73em; padding-left:.15em; color:#a8f6ff; text-shadow:0 2px 3px #10152d }
+@media(max-width:650px){.harbor-banner .harbor-logo{font-size:clamp(23px,7.8vw,40px);top:6px}}
+@media(max-height:480px){.harbor-banner .harbor-logo{font-size:24px}}
+#privacy{max-height:88dvh;overflow:auto}#privacy .about-game{margin-bottom:8px}
+
+@media(max-width:650px){.harbor-banner .harbor-navigator{left:22%;width:78%}.harbor-banner .lead,.harbor-banner .eyebrow{text-shadow:0 1px 4px #080d28,0 0 8px #080d28}}
+@media(max-width:360px){.harbor-content-links a{padding-inline:2px;font-size:12px}}
+#privacyClose{display:block;margin:0 auto}

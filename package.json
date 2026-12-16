@@ -1,6 +1,6 @@
 {
   "name": "web-card-game-skill",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "description": "裂潮卡牌：陣亡蓄潮、漲退潮決策與五站歸航的單人戰術卡牌。",
   "type": "commonjs",
   "scripts": {

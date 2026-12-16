@@ -61,7 +61,7 @@ body #endTurnBtn:disabled { background:#302d3d;color:#aaa4b4;border-color:#68617
 :root[data-control-mode="desktop"] #dockMorePanel #tideHarbor::before { background-image:url('../assets/art/r76/icon-compass.webp?v=941d2114'); }
 .board { background:linear-gradient(#201c3d0a,#201c3d0a),image-set(url('../assets/art/r79/battlefield-low.webp') 1x,url('../assets/art/r79/battlefield.webp') 2x) center/cover; }
 .harbor-banner .eyebrow,.harbor-banner .lead { background:transparent;border:0;padding:0;position:relative;z-index:1;text-shadow:0 2px 4px #10152d; }
-.harbor-banner::after { content:"";position:absolute;inset:auto -12px -2px;height:34%;z-index:0;pointer-events:none;background:linear-gradient(transparent,#201c3d99 35%,#201c3dbb 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 78%,transparent); }
+.harbor-banner::after { content:"";position:absolute;inset:auto -8px -2px;height:34%;z-index:0;pointer-events:none;background:linear-gradient(transparent,#201c3d99 35%,#201c3dbb 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 78%,transparent); }
 .harbor-navigator { mask-image:linear-gradient(#000 0%,#000 84%,transparent 100%); }
 .harbor-banner .eyebrow { padding-top:12px;color:#d4cbe9;letter-spacing:2px; }
 .harbor-banner .lead { padding:7px 0 12px; }

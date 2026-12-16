@@ -20,10 +20,10 @@ check(R81.brief(CARD_POOL.find((c) => c.id === 'archer'), KEYWORDS) === '攻2·�
 check(briefs.every(([, b]) => b.length > 0), '全部 92 張手牌都有非空白摘要');
 
 const pkg = require('../package.json');
-check(pkg.version === '0.33.0', 'release version 0.33.0');
+check(pkg.version === '0.34.0', 'release version 0.34.0');
 const sw = fs.readFileSync(path.join(R, 'sw.js'), 'utf8');
-check(sw.includes('const CACHE_VERSION = "card-battle-r82-v1"'), 'PWA cache revision card-battle-r82-v1');
-check(['js', 'css'].every((ext) => sw.includes(`templates/card-battle/r81-feel.${ext}?v=card-battle-r82-v1`)), 'R81 檔案納入離線預快取');
+check(sw.includes('const CACHE_VERSION = "card-battle-r84-v1"'), 'PWA cache revision card-battle-r84-v1');
+check(['js', 'css'].every((ext) => sw.includes(`templates/card-battle/r81-feel.${ext}?v=card-battle-r84-v1`)), 'R81 檔案納入離線預快取');
 const html = fs.readFileSync(path.join(R, 'templates/card-battle/index.html'), 'utf8');
 check(html.indexOf('r81-feel.js') > -1 && html.indexOf('r81-feel.js') < html.indexOf('battle.js?v='), 'r81-feel.js 在 battle.js 之前載入');
 check(html.indexOf('r81-feel.css') > html.indexOf('content-r18.css'), 'r81-feel.css 在最後一層樣式之後');
