@@ -4,6 +4,8 @@ const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
+const mobile = process.argv.includes('--mobile');
+const device = mobile ? { viewport: {width:390,height:844}, isMobile:true, hasTouch:true } : { viewport:{width:1366,height:768} };
 const ROOT = path.resolve(__dirname, "..");
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -77,7 +79,7 @@ function withTimeout(promise, timeoutMs, label) {
 async function measureThrottled(chromium, url) {
   const context = await chromium.launch().then(async (browser) => ({
     browser,
-    context: await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: "block" }),
+    context: await browser.newContext({ ...device, serviceWorkers: "block" }),
   }));
   const page = await context.context.newPage();
   const cdp = await context.context.newCDPSession(page);
@@ -134,7 +136,7 @@ async function measureThrottled(chromium, url) {
 
 async function measureFrameP95(chromium, url) {
   const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: "block" });
+  const context = await browser.newContext({ ...device, serviceWorkers: "block" });
   const page = await context.newPage();
   try {
     await page.goto(`${url}?perf=high&r67frame=1`, { waitUntil: "commit", timeout: 45000 });
@@ -196,7 +198,10 @@ async function run() {
   const url = `http://127.0.0.1:${server.address().port}/templates/card-battle/index.html`;
   try {
     if (!skipFrame) console.log("R67 performance: frame p95 run");
-    const frame = skipFrame ? { skipped: true, reason: "interaction-only git HEAD baseline" } : await measureFrameP95(chromium, url);
+    const frames = [];
+    if (!skipFrame) for (let i = 0; i < runCount; ++i) frames.push(await measureFrameP95(chromium, url));
+    const frame = skipFrame ? { skipped:true, reason:"interaction-only git HEAD baseline" }
+      : { runs:frames, samples:frames.reduce((a,f) => a + f.samples, 0), p95Ms:median(frames.map(f => f.p95Ms)) };
     const throttled = [];
     for (let i = 0; i < runCount; i++) {
       console.log(`R67 performance: throttled run ${i + 1}/${runCount}${useHead ? " (git HEAD baseline)" : ""}`);
@@ -204,7 +209,7 @@ async function run() {
     }
     const result = {
       generatedAt: new Date().toISOString(),
-      source: useHead ? "git HEAD" : "working tree (R76)",
+      source: useHead ? "git HEAD" : "working tree", viewport:device.viewport,
       profile: "Fast 3G (150ms RTT, 200KiB/s down) + 4x CPU throttle",
       concurrentMachine: true,
       trustNote: "Local p95 is concurrent-machine evidence; release decision requires clean-machine audit.",

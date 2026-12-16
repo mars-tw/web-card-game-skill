@@ -39,6 +39,10 @@
     if (trigger) tokens.push(table[trigger].label + (effect || ""));
     // 沒有戰吼／亡語的隨從，效果多半已由關鍵字表達；只在沒有關鍵字時才補效果，避免把風味文字誤讀成規則。
     else if (effect && (card.type === "spell" || !tokens.length)) tokens.push(effect);
+    if (!tokens.length && card.type === "minion" &&
+        Number.isFinite(card.attack) && Number.isFinite(card.health)) {
+      tokens.push("攻" + card.attack, "血" + card.health);
+    }
     const unique = [...new Set(tokens.filter((t) => !tokens.some((o) => o !== t && o.includes(t) && o.length > t.length)))];
     tokens.length = 0; tokens.push(...unique);
     let out = tokens.slice(0, MAX_TOKENS).join("·");

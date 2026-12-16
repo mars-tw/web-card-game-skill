@@ -1,0 +1,43 @@
+{
+  "project": "web-card-game-skill",
+  "version": "0.33.0",
+  "date": "2026-12-16",
+  "checks": [
+    {
+      "test": "test-full",
+      "logSha256": "8b375ea916ccb540b9881e7a2a4f3019c644e3911da5a37aa507a8c5e6545320",
+      "exit": 0,
+      "successLines": 952,
+      "skips": []
+    },
+    {
+      "test": "test-ci-e2e",
+      "logSha256": "bf528699e5425363a2293def81ae3d4f4622647013a333e63b6066b53b4b8023",
+      "exit": 0,
+      "successLines": 2595,
+      "skips": []
+    },
+    {
+      "test": "test-rwd",
+      "logSha256": "f2956a833f5d1e7521f6291a31be28e7948818ff7f0880b453cdc19f1017eb45",
+      "exit": 0,
+      "successLines": 33,
+      "skips": []
+    },
+    {
+      "test": "route4",
+      "logSha256": "a7f44af93d727b6ca396485ab1c39bbf3579564273a9c0846964bd4e71338ee9",
+      "exit": 0,
+      "successLines": 8,
+      "skips": []
+    }
+  ],
+  "scope": "CPU-only headless checks, no physical device claim",
+  "files": {
+    "after-1024-1.png": "e39dc98a1a5ab3f49b62b0f82d90cf317ad9185e62d675a2c2b826b1f05e539c",
+    "after-320-1.png": "de06342f04986ccd118bdcde77eb7bbbb58b054fd7993e864301c30b6c163fbd",
+    "after-390-1.png": "57372fedfd0723c09b0f2ce1b24cd6592d7022c149736df18fa77bf7b2099a92",
+    "after-844-1.png": "264ec442895e178b6818e81bd03ca03fa7d339f48a9b0ba946bd7018730ee5b1",
+    "before-390-1.png": "d24e178279c58707159f9b96892cd6b1a3b2a6e405c44ee52bd143ac10439ffa"
+  }
+}

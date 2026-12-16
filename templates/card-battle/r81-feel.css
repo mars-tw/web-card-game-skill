@@ -99,3 +99,40 @@ body:not([data-content-active="true"]) #playerHand .card .r81-brief span + span:
   .controls.has-tide:has(#mulliganBtn[style*="inline-block"]) #tidebreakBtn { min-width: 0; width: 48px; padding: 0; }
   .controls.has-tide:has(#mulliganBtn[style*="inline-block"]) #tidebreakBtn .tidebreak-label { display: none !important; }
 }
+
+/* R82: trigger the same daily drawer on touch without duplicating its list. */
+#dailyOpen { display:none; }
+@media (max-width:700px), (max-height:500px), (pointer:coarse) {
+  body:not([data-content-active="true"]) #playerHand {
+    padding-inline:12px; scroll-padding-inline:12px;
+    mask-image:none; -webkit-mask-image:none;
+  }
+  #playerHand .card:last-child { scroll-snap-align:end; }
+  #questPanel {
+    padding:0 8px; min-height:46px; max-height:46px;
+    flex:0 0 46px; overflow:hidden;
+  }
+  #questPanel h2 { margin:0; }
+  #questPanel :is(.quest-heading,#questDateLabel,#questList) { display:none; }
+  #dailyOpen {
+    display:inline-flex; align-items:center; min-height:44px; padding:0 10px;
+    color:#f4d9a4; background:transparent; border:0; font:inherit; cursor:pointer;
+  }
+  #log {
+    line-height:1.5; height:calc(3em + 6px); padding-block:2px;
+    overflow-anchor:none; scroll-padding:2px;
+  }
+  #log > div { margin:0; padding:0; line-height:inherit; }
+}
+#tideTrialBar > span { display:grid; gap:3px; min-width:0; }
+#trialCharge { display:flex; gap:4px; }
+#trialCharge i {
+  flex:1; max-width:32px; height:6px; border:1px solid #60929c;
+  border-radius:4px; background:#0c2335;
+}
+#trialCharge .lit { background:#78ecd9; border-color:#c6fff2; }
+#trialCharge[data-tide="6"] .lit { background:#f9d37c; border-color:#ffedb5; }
+@media (prefers-reduced-motion:no-preference) {
+  #trialCharge .lit { animation:chargeGlow .38s ease-out; }
+  @keyframes chargeGlow { from { box-shadow:0 0 7px #85ffef; } to { box-shadow:none; } }
+}

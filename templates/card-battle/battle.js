@@ -2603,8 +2603,9 @@
       ? `${game.opponentEmoji || currentOpponent().emoji} ${game.opponentName || currentOpponent().name}：${msg}`
       : msg;
     line.className = who || ""; line.textContent = text;
-    box.appendChild(line); box.scrollTop = box.scrollHeight;
+    box.appendChild(line);
     while (box.children.length > 8) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
   }
   function flash(msg) {
     log("⚠️ " + msg, "me");
@@ -4178,9 +4179,28 @@
     const bar = document.getElementById('tideTrialBar');
     if (!bar || !game) return;
     bar.hidden = !game.tideTrial || game.over;
-    if (!bar.hidden) document.getElementById('trialStep').textContent = combatInFlight ? '浪峰命中敵陣，退浪後可繼續對戰。' : game.player.tidebreaksUsed>0 ? game.turnCount>1 ? '回合蓄潮 +1；交戰與陣亡另結算，水痕仍在。' : '裂潮只耗潮能，不耗法力；敵陣水痕留到下一回合。' : Core.tideOf(game.player) < 6
-      ? game.selected ? '已選取，點有箭頭的弓箭手。' : `潮能 ${Core.tideOf(game.player)}/6：點見習士兵，再點弓箭手。陣亡 +1。`
-      : '滿潮了！按裂潮，只耗潮能、不耗法力。';
+    if (bar.hidden) return;
+    const tide = Core.tideOf(game.player);
+    const charge = document.getElementById("trialCharge");
+    if (charge.dataset.tide !== String(tide)) {
+      charge.dataset.tide = String(tide);
+      charge.replaceChildren(...Array.from({ length: 6 }, (_, i) => {
+        const pip = document.createElement("i");
+        if (i < tide) pip.className = "lit";
+        return pip;
+      }));
+    }
+    let step;
+    if (combatInFlight) step = "浪峰命中敵陣，退浪後可繼續對戰。";
+    else if (game.player.tidebreaksUsed > 0) step = game.turnCount > 1
+      ? "回合蓄潮 +1；交戰與陣亡另結算，水痕仍在。"
+      : "裂潮只耗潮能，不耗法力；敵陣水痕留到下一回合。";
+    else if (tide >= 6) step = "滿潮 6/6！點「觀潮」，施放漲潮破陣。";
+    else if (game.selected) step = "潮能 " + tide + "/6，點有箭頭的弓箭手。";
+    else if (tide === 5) step = "潮能 5/6，再用另一位士兵攻擊另一位弓箭手。";
+    else step = "潮能 " + tide + "/6，點見習士兵，再點弓箭手。";
+    const hint = document.getElementById("trialStep");
+    if (hint.textContent !== step) hint.textContent = step;
   }
   function drawTideChart() {
     const p = game.player, e = game.enemy, tide = Core.tideOf(p);
@@ -4714,6 +4734,7 @@
   });
   const missionDrawerBtn = document.getElementById("missionDrawerBtn");
   if (missionDrawerBtn) missionDrawerBtn.onclick = openMissionDrawer;
+  document.getElementById("dailyOpen").onclick = openMissionDrawer;
   const missionDrawerClose = document.getElementById("missionDrawerClose");
   if (missionDrawerClose) missionDrawerClose.onclick = closeMissionDrawer;
   const missionClaimAllBtn = document.getElementById("missionClaimAllBtn");

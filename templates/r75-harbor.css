@@ -69,3 +69,9 @@ dialog button { background:#da8a6d;color:#10152d;border-color:#da8a6d;min-height
   .actions { gap:6px;margin-top:8px; }
   .actions .primary { min-height:48px; }
 }
+
+/* R82: keep the navigator's face below the title on large screens. */
+@media (min-width:651px) {
+  .harbor-banner .harbor-logo { height:20%; max-height:20%; width:min(420px,85%); object-position:left center; }
+  .harbor-banner .harbor-navigator { height:78%; }
+}

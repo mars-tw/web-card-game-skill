@@ -10,7 +10,9 @@
 
 **[立即線上遊玩](https://mars-tw.github.io/web-card-game-skill/)**
 
-目前版本：`0.32.0`／PWA revision `card-battle-r81-v1`。
+R82 改善手牌邊距、普通隨從摘要與每日任務入口。試航會逐格顯示潮能，讓玩家知道下一步該做什麼。
+
+目前版本：`0.33.0`／PWA revision `card-battle-r82-v1`。
 
 ## R81 對戰手感（手機直式）
 
