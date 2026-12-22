@@ -2,12 +2,16 @@ from pathlib import Path
 from PIL import Image
 import json,hashlib,colorsys
 ROOT=Path(__file__).resolve().parents[1];manifest=json.loads((ROOT/'docs/art/ASSET_MANIFEST_R76.json').read_text(encoding='utf-8'));checks=[]
+# R84 換成統一遊戲標誌，兩張 PWA 圖示以 ICON_SOURCE.json 的雜湊為準，R76 的舊值只留作紀錄。
+icons=json.loads((ROOT/'assets/icons/ICON_SOURCE.json').read_text(encoding='utf-8'))['derived']
+def expected(v):
+ p=ROOT/v['path'];return icons.get(p.name,v['sha256']) if p.parent.name=='icons' else v['sha256']
 characters={'emberpup','wolf','sparkSquire','alleySkirmisher','frontScout','victory-navigator'}
 for a in manifest['assets']:
  p=ROOT/a['source'];assert hashlib.sha256(p.read_bytes()).hexdigest()==a['source_sha256']
  with Image.open(p) as im:assert im.format=='PNG'
  for v in a['runtime']:
-  p=ROOT/v['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==v['sha256']
+  p=ROOT/v['path'];assert hashlib.sha256(p.read_bytes()).hexdigest()==expected(v),str(p)
   with Image.open(p) as im:assert list(im.size)==v['size'] and im.format==('WEBP' if p.suffix=='.webp' else 'PNG')
  if a['id'] in characters:
   assert a['source_metrics']['double_gate_pass'],a['id']+' source'

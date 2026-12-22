@@ -56,6 +56,11 @@ body:not([data-content-active="true"]) #playerHand .card .r81-brief span + span:
 .overlay.show:not(:has(#voyageContinue)) h1#overlayTitle {
   font-size: clamp(44px, 12vw, 72px) !important; letter-spacing: .08em; margin: 0;
 }
+/* 試航結算標題有六個字又多一顆按鈕：窄螢幕縮到單行，短視窗過高時改由頂端起捲，不把「返回港口」擠出畫面。 */
+.overlay.show:has(#trialResultActions:not([hidden])) { justify-content: safe center; }
+.overlay.show:has(#trialResultActions:not([hidden])) h1#overlayTitle {
+  font-size: clamp(30px, 11vw, 72px) !important; letter-spacing: .04em; white-space: nowrap;
+}
 .overlay.win #overlayTitle {
   background: linear-gradient(180deg, #fff6c9 10%, #f5c451 55%, #c9822b 95%); -webkit-background-clip: text; background-clip: text;
   color: transparent !important; text-shadow: none !important; filter: drop-shadow(0 0 14px #f59e0bb0) drop-shadow(0 3px 2px #201c3d);
@@ -135,4 +140,15 @@ body:not([data-content-active="true"]) #playerHand .card .r81-brief span + span:
 @media (prefers-reduced-motion:no-preference) {
   #trialCharge .lit { animation:chargeGlow .38s ease-out; }
   @keyframes chargeGlow { from { box-shadow:0 0 7px #85ffef; } to { box-shadow:none; } }
+}
+
+/* 非觸控的窄視窗也走桌機列：原本全部擠在同一行，「重新開始」會蓋住「結束回合」。改成兩行，次要按鈕橫向捲動。 */
+@media (max-width: 640px) {
+  :root[data-control-mode="desktop"] .controls { flex-wrap: wrap; gap: 6px; }
+  :root[data-control-mode="desktop"] .controls .primary-actions { flex: 1 1 38%; }
+  :root[data-control-mode="desktop"] .controls .end-turn { flex: 1 1 auto; white-space: nowrap; }
+  :root[data-control-mode="desktop"] .controls .desktop-quick-actions { flex: 0 1 auto; gap: 6px; }
+  :root[data-control-mode="desktop"] .controls .desktop-quick-actions button { white-space: nowrap; padding-inline: 10px; }
+  :root[data-control-mode="desktop"] .controls .controls-scroll,
+  :root[data-control-mode="desktop"] .controls.more-open .controls-scroll { flex: 1 1 100%; min-width: 0; overflow-x: auto; }
 }

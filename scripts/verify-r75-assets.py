@@ -1,10 +1,19 @@
 from pathlib import Path
-from PIL import Image,ImageOps,ImageDraw
+from PIL import Image,ImageOps,ImageDraw,ImageEnhance
 import json,hashlib,colorsys
 ROOT=Path(__file__).resolve().parents[1]
 art=ROOT/'docs/art';manifest=json.loads((art/'ASSET_MANIFEST.json').read_text(encoding='utf-8'))
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 checks=[]
+def thumbnail(a):
+ # 個別縮圖是衍生檔，版本庫只留 contact-64.png。缺檔時用已核對雜湊的母圖，照 process-r75-assets.py 的調整重建。
+ p=art/'thumbs'/f"{a['id']}-64.png"
+ if not p.exists():
+  im=Image.open(ROOT/a['source'])
+  if a['id']=='battlefield':im=ImageEnhance.Brightness(im).enhance(1.06)
+  if a['id']=='archer':im=ImageEnhance.Color(im).enhance(1.08)
+  return ImageOps.contain(im,(64,64),Image.Resampling.LANCZOS).convert('RGBA')
+ return Image.open(p).convert('RGBA')
 for a in manifest['assets']:
  assert sha(ROOT/a['source'])==a['source_sha256'],a['id']+' source hash'
  with Image.open(ROOT/a['source']) as master: assert master.format=='PNG',a['id']+' master magic bytes'
@@ -30,7 +39,7 @@ for name in ['footman','archer']:
  with Image.open(ROOT/f'assets/cards/{name}.png') as im:assert im.size==(1024,1024) and im.mode=='RGBA' and im.format=='PNG'
 sheet=Image.new('RGB',(640,160),'#201c3d');draw=ImageDraw.Draw(sheet)
 for i,a in enumerate(manifest['assets']):
- im=Image.open(art/'thumbs'/f"{a['id']}-64.png").convert('RGBA');sheet.paste(im,(i*64,8),im);draw.text((i*64+2,90),a['id'][:8],fill='#f2f1fa')
+ im=thumbnail(a);sheet.paste(im,(i*64,8),im);draw.text((i*64+2,90),a['id'][:8],fill='#f2f1fa')
 sheet.save(art/'thumbs/contact-64.png')
 manifest['status']='VERIFIED';manifest['quality_note']='Character double gates pass. White pearl logotype intentionally fails character saturation thresholds and is not a character. Background source exposure correction recorded.'
 (art/'ASSET_MANIFEST.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
