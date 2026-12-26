@@ -1,0 +1,1 @@
+[{"classpath":"com.capacitorjs.plugins.app.AppPlugin","pkg":"@capacitor/app"},{"classpath":"com.capacitorjs.plugins.preferences.PreferencesPlugin","pkg":"@capacitor/preferences"},{"classpath":"com.getcapacitor.community.admob.AdMob","pkg":"@capacitor-community/admob"}]

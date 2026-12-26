@@ -1,47 +1,10 @@
-# Playwright MCP 測試暫存（不該入庫）
-.playwright-mcp/
-mcps/
-terminals/
-
-# 測試輸出（README 文件截圖放在 docs/screenshots，需納入版控）
-*-test.png
-*-preview.png
-*-v2.png
-final-integration.png
-all-cards-wall.png
-playwright-report/
-test-results/
-blob-report/
-coverage/
-
-# 作業系統雜物
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# 編輯器
-.vscode/
-.idea/
-*.swp
-
-# 暫存
-*.tmp
-*.log
-
-# 環境機密（萬一誤放）
-.env
-.env.*
-!.env.example
-*.key
-*.pem
-*.p12
-*.pfx
-
-# npm（playwright devDependency 用）
 node_modules/
-tmp/
-temp/
-.cache/
-.audit-tmp/
-/.r18-verification/
-!docs/content/r18/checks/*.log
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+local.properties
+.gradle/
+build/
+ios/App/App/public/
+android/app/src/main/assets/public/

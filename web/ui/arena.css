@@ -1,0 +1,115 @@
+.duel{width:100%;height:100%;max-width:none;display:flex;flex-direction:row;justify-content:center;align-items:stretch;background:linear-gradient(#06142bcd 0%,#02081829 39%,#04142988 65%,#030917 100%),var(--field) center/cover}
+.arena{display:grid;width:min(100%,780px);height:100%;min-height:0;min-width:0;grid-template-rows:minmax(51px,.72fr) minmax(0,1.38fr) minmax(44px,.56fr) minmax(0,1.38fr) minmax(48px,.68fr) minmax(0,1.65fr) minmax(52px,.78fr);padding:0 7px;gap:3px;text-shadow:0 2px 5px black}
+.arena>*{min-width:0;min-height:0}
+.adversary,.resources,.orders{justify-content:space-between;padding:0 4px;gap:5px}
+.adversary,.resources{background:linear-gradient(90deg,#03152966,#031125cc,#03152966);border-bottom:1px solid var(--line)}
+.heroEnemy{position:relative;display:flex;align-items:center;gap:7px;background:none;padding:0;border:0;text-align:left;color:#ffdaa6;font-size:clamp(12px,3.4vw,17px)}
+.heroEnemy .art{width:clamp(42px,6.8vh,72px);aspect-ratio:1;border-radius:50%;border:2px solid var(--gold)}
+.heroEnemy strong,.resources b{display:block;color:#ffb2a5;white-space:nowrap}
+.opbars,.resources>div{text-align:center;font-size:clamp(13px,3.4vw,16px);position:relative}
+.opbars small,.resources small,.orders small{font-size:clamp(11px,2.8vw,14px)}
+.meter{display:flex;justify-content:center;gap:4px;padding-block:4px}
+.meter i{width:clamp(11px,3.1vw,19px);height:clamp(12px,3.4vw,20px);margin:-1px;background:url(../assets/ui/mark-tide-off.webp) center/contain no-repeat}
+.meter i.lit{background-image:url(../assets/ui/mark-tide.webp);filter:drop-shadow(0 0 3px #46e7fa)}
+.resources strong{color:#83eaff}
+.resources button,.orders button{padding:5px clamp(6px,2.4vw,18px);font-size:clamp(13px,3.2vw,16px)}
+.resources .power:not(:disabled){border:1px solid #6df8ff;background:linear-gradient(#287791,#123b54);box-shadow:0 0 10px #00d5ff66}
+.resources .power:disabled{opacity:.75}
+.ranks,.hand{display:flex;align-items:center;justify-content:safe center;gap:clamp(4px,1.4vw,10px);overflow-x:auto;overflow-y:hidden;padding:6px 4px;scrollbar-width:thin;scrollbar-color:#75adcb66 transparent;overscroll-behavior:contain}
+.ranks{background:radial-gradient(ellipse at 50% 100%,#b6daff22,transparent 70%);border-bottom:1px solid #e7c57a77}
+.ranks:empty:after{content:'';width:30px;height:30px;opacity:.3;background:url(../assets/decor/icon-compass.webp) center/contain no-repeat}
+.unit{position:relative;min-width:44px;height:min(100%,139px);max-width:23%;flex:0 0 auto;aspect-ratio:.73;background:#061224;border:2px solid #ebc884;border-radius:48% 48% 17% 17%;padding:0;box-shadow:0 5px 13px #020912;text-shadow:0 1px 3px #000}
+.unit .art{width:100%;height:100%;border-radius:inherit}
+/* 姿勢圖集每格 400×320，腳底對齊底邊。人物比卡框大，出手時可以伸出框外。 */
+.pose{position:absolute;z-index:2;pointer-events:none;left:50%;translate:-50% 0;bottom:0;height:138%;aspect-ratio:5/4;background-size:500% 100%;background-repeat:no-repeat;filter:brightness(1.16) drop-shadow(0 0 1px #fff3cf) drop-shadow(0 3px 4px #000c)}
+.enemyline .pose,.heroEnemy .pose{transform:scaleX(-1)}
+.posing{z-index:3}
+.unit.posing .art{opacity:0}
+.unit.posing{background:radial-gradient(ellipse at 50% 62%,#e9cf95,#6f5b3d 46%,#15243b 92%)}
+.unit.posing.struck{background:radial-gradient(ellipse at 50% 62%,#ffb9a4,#87413a 46%,#1c1a30 92%)}
+.unit.posing .hp,.unit.posing .pow{z-index:4}
+.heroEnemy.posing .art{opacity:.25}
+.heroEnemy .pose{height:150%;left:clamp(21px,3.4vh,36px)}
+.striker{outline:3px solid #ffd45e;outline-offset:1px}
+.struck{outline:3px solid #ff6a5c;outline-offset:1px}
+/* 嘲諷：整張換成石盾外框，頭像跟著裁成盾形。聖盾：一顆泡泡罩住全身。兩個一起有也分得出來。 */
+.wall,.bubble{position:absolute;pointer-events:none;inset:-5px -4px -6px;background:url(../assets/ui/guard-frame.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #000a)}
+.bubble{inset:-7px -8px;background-image:url(../assets/ui/ward-shell.webp);filter:drop-shadow(0 0 5px #7deaff);animation:shimmer 2.6s ease-in-out infinite alternate}
+@keyframes shimmer{from{opacity:.82}to{opacity:1}}
+.unit.guards{--shield:polygon(4% 8%,16% 4%,50% 0,84% 4%,96% 8%,95% 76%,50% 98%,5% 76%);border-color:transparent;border-radius:8px 8px 40% 40%;background:none;box-shadow:none}
+.unit.guards .art{border-radius:0;clip-path:var(--shield);transform:translateY(2.5%) scale(.9)}
+.unit.guards.posing:before{content:'';position:absolute;inset:0;z-index:-1;clip-path:var(--shield);background:radial-gradient(ellipse at 50% 62%,#e9cf95,#6f5b3d 46%,#15243b 92%)}
+.unit.guards.posing{background:none;isolation:isolate}
+.unit.guards.ready .wall{filter:drop-shadow(0 0 1px #67fff1) drop-shadow(0 0 3px #28fffdd0)}
+.sign{position:absolute;z-index:1;pointer-events:none;top:-5px;width:clamp(19px,36%,30px);aspect-ratio:1;background:url(../assets/ui/mark-guard.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000)}
+.sign.guard{right:-6px}
+.sign.ward{left:-6px;background-image:url(../assets/ui/mark-ward.webp)}
+.arena .brief,.arena .aimText{min-height:44px}
+.orders button,.resources button{min-width:44px}
+.brief,.aimText{width:100%;padding:4px 12px;background:#061426e0;border:none;border-block:1px solid #ffcf8044;color:#e9d29a;align-self:center;font-size:clamp(12px,3vw,15px);font-weight:500;line-height:1.3}
+.aimText{color:white;background:#167686}
+.hand button{height:min(100%,192px,29vw);flex:0 0 auto;aspect-ratio:.7;touch-action:pan-x}
+.unit{touch-action:pan-x}
+.hand .card{height:100%;min-width:0}
+.hand .card strong{font-size:clamp(10px,1.45vh,14px)}
+.ready,.hand .ready .card{border-color:#81f6f0;box-shadow:0 0 0 1px #67fff1,0 0 10px #28fffd80}
+.aim,.select,.select .card{outline:2px solid var(--gold);outline-offset:2px;filter:drop-shadow(0 0 4px #ffc54c)}
+.orders small{margin-right:auto;max-width:34%}
+.orders .gold{flex:0 1 32%;font-size:clamp(14px,3.5vw,19px)}
+.intel{display:none}
+/* 對手台詞：對手列下方多一條專屬空行，泡泡只會出現在這裡。行高從手牌列上下的留白挪出來。 */
+.arena.talk{--say:40px;grid-template-rows:minmax(51px,.72fr) var(--say) minmax(0,1.38fr) minmax(44px,.56fr) minmax(0,1.38fr) minmax(48px,.68fr) minmax(0,1.5fr) minmax(52px,.78fr)}
+.say{display:flex;align-items:center;justify-content:center;pointer-events:none;position:relative;z-index:1}
+.speech{position:relative;max-width:min(100%,520px);padding:3px 10px;border:1px solid #c99b4e;border-radius:12px;background:#f4e7c6;color:#2a1c0b;text-shadow:none;font:600 clamp(12px,3vw,15px)/1.28 system-ui,"Microsoft JhengHei",sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 3px 9px #0208148c}
+.speech:before{content:'';position:absolute;top:-6px;left:var(--tail,24px);width:9px;height:9px;transform:rotate(45deg);background:inherit;border:inherit;border-right:0;border-bottom:0;border-radius:2px 0 0}
+.speech.fresh{animation:speak .18s ease-out both}
+@keyframes speak{from{opacity:0;translate:0 5px}}
+.quote{display:flex;align-items:center;gap:13px;margin:12px 0}
+.quote .art{flex:none;width:52px;aspect-ratio:1;border-radius:50%;border:2px solid var(--gold)}
+.quote .speech{padding:7px 12px;font-size:15px;line-height:1.4}
+.quote .speech:before{top:calc(50% - 5px);left:-6px;border:inherit;border-top:0;border-right:0;border-radius:0 0 0 2px}
+.quote.under{justify-content:flex-end;margin-top:-4px;padding-right:10px}
+.quote.under .speech:before{top:-6px;left:auto;right:26px;border:inherit;border-right:0;border-bottom:0;border-radius:2px 0 0}
+@media(min-width:700px) and (min-height:600px){.arena.talk{--say:46px}}
+@media(min-width:990px) and (min-height:620px){.intel{display:block;align-self:center;max-height:90%;overflow:auto;width:min(32%,390px);padding:18px;background:#051326e6;border:1px solid var(--line);border-radius:14px}}
+@media(min-width:700px) and (min-height:600px){.ranks .unit{height:auto;width:min(101px,calc((100% - 62px)/7));max-width:none}}
+@media(max-width:365px){.arena{padding-inline:3px}.orders button,.resources button{padding-inline:5px}.heroEnemy .art{width:37px}.heroEnemy{gap:4px}.meter{gap:3px}.adversary{padding:0}.card strong{font-size:10px}.slots{gap:4px}.topbar{gap:4px}.purse{gap:4px}.currency .icon{width:25px}.gear{flex:none}}
+@media(max-height:540px){
+ .duel{padding-block:max(1px,env(safe-area-inset-top)) max(1px,env(safe-area-inset-bottom))}
+ .arena{width:100%;grid-template-columns:minmax(160px,27%) minmax(0,1fr);grid-template-rows:3fr 5fr 2fr 6fr 8fr;grid-template-areas:"foe e" "brief e" "brief a" "mana a" "order hand";gap:2px 8px}
+ /* 潮能列固定兩排：上排血量和潮能，下排漲潮、退潮。左欄再窄，按鈕也不會掉出自己的格子。 */
+ .resources{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;align-items:center}
+ .adversary{grid-area:foe}.enemyline{grid-area:e}.allyline{grid-area:a}.brief,.aimText{grid-area:brief;max-height:100%;overflow:auto}.resources{grid-area:mana}.orders{grid-area:order}.hand{grid-area:hand}
+ .adversary,.resources,.orders{flex-wrap:wrap;justify-content:center;gap:3px;font-size:12px;padding:0}
+ .heroEnemy .art{display:none}.opbars small{display:none}.opbars{position:absolute;top:0;right:6px;z-index:2;pointer-events:none;background:#081429ce;border-radius:8px;padding-inline:8px}
+ .orders button,.resources button{font-size:12px;padding:4px;flex:1}
+ .resources>div{font-size:12px}.orders small{display:none}.orders .gold{flex:1}
+ .meter{gap:2px}.meter i{width:11px;height:12px}
+ .unit{min-width:44px}.unit .pose{height:108%}.heroEnemy .pose{height:46px;left:-24px}.ranks,.hand{scrollbar-width:none}
+ .card strong{font-size:10px}.hp,.cost,.pow{font-size:12px}
+ /* 橫拿時開包的五張牌排成一排；換牌的三張牌縮小，牌名、數值和效果一眼看完。 */
+ .opening .grid{grid-template-columns:repeat(5,minmax(0,min(17vw,46vh)));justify-content:center}
+ .offers .grid{grid-template-columns:repeat(3,min(21vh,92px));justify-content:center;margin-block:2px}.offernotes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.offernotes section{margin:2px 0;padding:5px 9px;font-size:.8rem;line-height:1.3}.offernotes h3{font-size:16px;margin:0 0 2px}.swap .flow>p{margin:.2em 0}
+ .slots{display:flex;max-height:15vh;overflow:auto;padding:2px;gap:8px;justify-content:safe center}.slots>*{flex:none;width:44px}.slots .card strong{display:none}
+ header,footer{min-height:44px;padding-block:2px}main{padding-top:max(1px,env(safe-area-inset-top))}
+ .unseal{top:calc(max(1px,env(safe-area-inset-top)) + 44px)}
+}
+@media(max-height:540px){
+ .arena.talk{grid-template-rows:3fr 3fr 2fr 2fr 6fr 8fr;grid-template-areas:"foe e" "say e" "brief e" "brief a" "mana a" "order hand"}
+ .say{grid-area:say}.speech{font-size:12px;line-height:1.25;padding:3px 8px}
+ .talk .brief,.talk .aimText{font-size:12px;padding:3px 8px}
+ .quote.under{position:relative;margin:-64px 72px 24px 0;min-height:40px}.quote.after{position:relative;margin:-68px 12px 12px;min-height:56px}
+ .quote.under .speech:before{top:calc(50% - 5px);right:-6px;border:inherit;border-left:0;border-bottom:0}
+}
+@media(max-height:480px) and (max-width:700px){
+ .say{display:none}.arena,.arena.talk{grid-template-rows:repeat(6,minmax(0,1fr))}.arena.talk{grid-template-areas:"foe e" "brief e" "mana a" "mana a" "order hand" "order hand"}
+ .arena{grid-template-areas:"foe e" "brief e" "mana a" "mana a" "order hand" "order hand"}
+ .orders button{flex:1 1 40%}
+ .brief,.talk .brief{padding:2px;font-size:11px}.adversary .nav{position:absolute;top:0;left:0}.heroEnemy{margin-left:36px}
+}
+.impact{position:absolute;inset:auto 0 20%;z-index:4;text-align:center;color:#ffe99f;font:900 32px Georgia;white-space:nowrap;text-shadow:2.5px 0px #3a0a08,-2.5px 0px #3a0a08,0px 2.5px #3a0a08,0px -2.5px #3a0a08,1.8px 1.8px #3a0a08,-1.8px 1.8px #3a0a08,1.8px -1.8px #3a0a08,-1.8px -1.8px #3a0a08,1px 2.3px #3a0a08,-1px 2.3px #3a0a08,1px -2.3px #3a0a08,-1px -2.3px #3a0a08,0 2px 5px #000}
+.heroEnemy .impact,.resources .impact{inset:auto auto -4px 30%}
+.hit:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(132deg,transparent 39%,#fff5a3 49%,white 50%,#f89e3066 57%,transparent 63%);animation:slash .19s ease-out both}
+.surge:before{content:'';position:absolute;inset:0;background:linear-gradient(#50e3ff11,#a2f5ffad,#037dda44);pointer-events:none;animation:slash .26s ease-out both}
+@keyframes slash{to{opacity:0}}
+.laurel .profile{border:2px solid #ffe57c;box-shadow:0 0 16px #ebac4e66}
