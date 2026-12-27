@@ -54,7 +54,7 @@
       const loaded = await within(ads.prepareRewardVideoAd({adId:unit, npa:true, isTesting:true}), 20000);
       if (loaded?.adUnitId !== unit) fail('AD_UNIT');
       const reward = await ads.showRewardVideoAd({adId:unit});
-      if (!(Number(reward?.amount) > 0)) fail('NO_REWARD');
+      if (!Number.isFinite(reward?.amount) || reward.amount <= 0) fail('NO_REWARD');
       return true;
     } finally { busy = false; }
   }

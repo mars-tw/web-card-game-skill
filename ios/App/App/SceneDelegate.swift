@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 import Capacitor
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -12,6 +13,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let game = CAPBridgeViewController()
         host.addChild(game)
         host.view.addSubview(game.view)
+        game.webView?.allowsLinkPreview = false
+        game.webView?.scrollView.showsVerticalScrollIndicator = false
+        game.webView?.scrollView.showsHorizontalScrollIndicator = false
+        game.webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
         game.view.translatesAutoresizingMaskIntoConstraints = false
         let safe = host.view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([

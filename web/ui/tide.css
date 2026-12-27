@@ -1,7 +1,11 @@
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;overscroll-behavior:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+html,body{touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img,a{-webkit-user-drag:none}
+input,textarea{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
 :root{color-scheme:dark;--night:#06101f;--water:#123853;--gold:#ffd991;--line:#bfa07369;--blue:#79e2fa;--font:Georgia,"Noto Serif TC","Yu Mincho","PMingLiU",serif;--gap:clamp(10px,3.6vw,22px);--pad:max(10px,env(safe-area-inset-top));font:16px/1.42 system-ui,"Microsoft JhengHei",sans-serif;color:#f4efdf;background:var(--night)}
 html,body,#game{width:100%;height:100%;height:100dvh;margin:0 auto;overflow:hidden}
-body{background:radial-gradient(ellipse at 50% 5%,#254862,#020915 80%);touch-action:manipulation;user-select:none}
+body{background:radial-gradient(ellipse at 50% 5%,#254862,#020915 80%)}
 button,input{font:inherit;color:inherit;min-width:0}
 button{border-radius:9px;cursor:pointer;min-height:44px;padding:.6em 1em;border:1px solid #a8b9d755;background:linear-gradient(#1c3f5b,#112337);font-weight:600;line-height:1.24;text-wrap:balance}
 button:not(:disabled):active{filter:brightness(1.35)}
@@ -31,7 +35,7 @@ footer>.row>button{flex:1}
 .split{justify-content:space-between;gap:10px;min-height:46px;border-bottom:1px solid #abc2;padding:5px 0}
 .split:last-child{border:none}
 .split>span{display:flex;align-items:center;gap:9px}
-.flow{flex:1;width:100%;max-width:800px;margin-inline:auto;padding:12px var(--gap) 24px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ca94 transparent}
+.flow{flex:1;width:100%;max-width:800px;margin-inline:auto;padding:12px var(--gap) 24px;overflow:auto}
 .gold{background:linear-gradient(168deg,#fff1bc,#e6ab50 51%,#f8cd79);border:1px solid #ffecab;box-shadow:inset 0 0 0 2px #885317,inset 0 0 0 3px #f1ce84,0 5px 18px #01091155;color:#251907;font-size:1.12em;font-weight:800}
 .wide{display:block;width:100%;margin:.6em auto}
 .nav,.gear{border:none;padding:0;font-size:1.8rem;line-height:1;min-width:44px;color:#f0d599;background:#07132777}
@@ -155,6 +159,8 @@ nav{grid-row:4;background:none}
 @keyframes turnup{from{opacity:0;transform:rotateY(-90deg)}1%{opacity:1}to{opacity:1;transform:none}}
 @keyframes flare{from{opacity:0;scale:.4}30%{opacity:1}to{opacity:0;scale:1.25}}
 .unseal{position:absolute;inset:calc(var(--pad) + 58px) 0 0;z-index:4;pointer-events:none;padding-top:12px;animation:leave calc(var(--s)*.2) calc(var(--s)*1.05) both}
+.unseal .ripWave{pointer-events:none;align-self:start;margin-top:calc(var(--w)*-.53);width:calc(var(--w)*1.55);aspect-ratio:1;z-index:2;background:url(../assets/ui/spray.webp) 0 66.66667%/400% 400% no-repeat;mix-blend-mode:screen;opacity:0;animation:packSpray calc(var(--s)*.74) calc(var(--s)*.28) steps(1,end) both}
+@keyframes packSpray{0%{background-position-x:0;opacity:.78}20%{background-position-x:33.33333%}42%{background-position-x:66.66667%;opacity:1}69%{background-position-x:100%;opacity:.75}87%{opacity:.28}100%{opacity:0}}
 .unseal .packet{animation:tremble calc(var(--s)*.26) linear}
 .unseal .halo{animation:none;opacity:.5}
 .unseal .torn{background-image:url(../assets/ui/sack.webp);animation:drop calc(var(--s)*.32) calc(var(--s)*.8) ease-in forwards}
@@ -173,12 +179,12 @@ nav{grid-row:4;background:none}
 .offernotes h3{margin:0 0 6px}
 .prism{width:min(100%,1536px);aspect-ratio:1536/1024;margin:14px auto;border-radius:12px;border:1px solid var(--line)}
 .shop .scene{margin-top:18px}
-dialog{width:min(94%,530px);max-height:90dvh;padding:14px clamp(13px,4vw,24px) 19px;background:linear-gradient(145deg,#122f47,#061224);color:#f1ecdf;border:1px solid #e8c479ab;border-radius:17px;box-shadow:0 25px 75px #000b;overflow:auto;overscroll-behavior:contain}
+dialog{width:min(94%,530px);max-height:90dvh;padding:14px clamp(13px,4vw,24px) 19px;background:linear-gradient(145deg,#122f47,#061224);color:#f1ecdf;border:1px solid #e8c479ab;border-radius:17px;box-shadow:0 25px 75px #000b;overflow:auto}
 dialog::backdrop{background:#010811bd}
 dialog>.split:first-child h2{margin:0;text-align:left}
 dialog>.row:last-child:not(:empty){margin-top:14px;flex-wrap:wrap}
 dialog .row button{flex:1}
-.saveText{width:100%;height:32vh;user-select:text;-webkit-user-select:text;font:13px monospace;color:inherit;background:#020d19b0;border:1px solid #99ccdb66;border-radius:7px;padding:.7em}
+.saveText{width:100%;height:32vh;user-select:text;-webkit-user-select:text;font:16px monospace;color:inherit;background:#020d19b0;border:1px solid #99ccdb66;border-radius:7px;padding:.7em}
 output{position:fixed;pointer-events:none;left:50%;bottom:15%;transform:translateX(-50%);background:#040e1cf5;color:#ffe0a2;padding:12px 20px;border:1px solid var(--line);border-radius:22px;opacity:0;z-index:3}
 output.show{opacity:1}
 [data-busy] button{cursor:progress}

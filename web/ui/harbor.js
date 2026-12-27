@@ -17,23 +17,42 @@ views.cards=()=>page('cards','<div class="split">'+row(byKey('owned',()=>{temp.a
 game.addEventListener('input',e=>{
  const f=e.target
  if(f.id==='filter'){temp.query=f.value;game.querySelectorAll('[data-card]').forEach(el=>el.classList.toggle('sifted',sifted(G.byId[el.dataset.card])))}
- if(f.id==='vol'){option.volume=Number(f.value);saveOpt();score.volume(option.volume)}
+ if(f.id==='vol'||f.id==='sfxVol'){
+  const key=f.id==='vol'?'music':'sfx'
+  option[key]=Number(f.value);saveOpt()
+  const volume=score.levels(option)
+  score.volume(volume.music,volume.sfx)
+  f.labels[0].querySelector('strong').textContent=Math.round(volume[key]*100)+'%'
+ }
+})
+game.addEventListener('change',e=>{if(e.target.id==='sfxVol'){score.unlock();score.cue('ui_confirm')}})
+game.addEventListener('animationstart',e=>{
+ if(e.animationName==='turnup'&&e.target.matches('.opening.fresh .card')){
+  const card=G.byId[e.target.closest('[data-card]')?.dataset.card]
+  if(card){score.reveal(card.rarity);TideFX.reveal(e.target,card.rarity)}
+ }
 })
 views.pack=()=>{
  // 剛開的這一包才演撕開、抽牌、翻面。動畫只蓋在上面，牌從一開始就能點，之後回來看也不會重演。
  const fresh=temp.unseal;temp.unseal=false
- if(p.lastPack)return page('pack','<div class="opening'+(fresh?' fresh':'')+(option.fast?' quick':'')+'">'+list(p.lastPack,x=>cardBtn(G.byId[x.id],()=>showCard(G.byId[x.id]),x.fresh?t('new'):x.variant?t(x.variant==='#foil'?'foil':'tideCard'):'',x.variant.slice(1)))+'</div>',byKey('done',()=>{p.lastPack=null;commit();render()},'gold'))+(fresh?'<div class="unseal'+(option.fast?' quick':'')+'" aria-hidden="true"><div class="packet"><i class="halo"></i>'+[0,1,2,3,4].map(i=>'<i class="backArt fan" style="--i:'+(i-2)+'"></i>').join('')+'<i class="sack torn"></i><i class="seal"></i><i class="burst"></i></div></div>':'')
+ if(p.lastPack)return page('pack','<div class="opening'+(fresh?' fresh':'')+(option.fast?' quick':'')+'">'+list(p.lastPack,x=>cardBtn(G.byId[x.id],()=>showCard(G.byId[x.id]),x.fresh?t('new'):x.variant?t(x.variant==='#foil'?'foil':'tideCard'):'',x.variant.slice(1)))+'</div>',byKey('done',()=>{p.lastPack=null;commit();render()},'gold'))+(fresh?'<div class="unseal'+(option.fast?' quick':'')+'" aria-hidden="true"><div class="packet"><i class="halo"></i>'+[0,1,2,3,4].map(i=>'<i class="backArt fan" style="--i:'+(i-2)+'"></i>').join('')+'<i class="sack torn"></i><i class="seal"></i><i class="burst"></i><i class="ripWave"></i></div></div>':'')
  const free=p.packs.length>0||p.freePack
  const price=p.packs.length?t('prize')+' × '+p.packs.length:p.freePack?t('free'):coins(100)
- const open=()=>{G.pack(p);commit();score.cue('pack');temp.unseal=true;render()}
+ const open=()=>{
+  G.pack(p);commit();score.cue('pack');temp.unseal=true;render()
+  if(option.motion||window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+   score.reveal(G.byId[p.lastPack.at(-1).id].rarity)
+ }
  return page('pack','<div class="packet"><i class="halo"></i><i class="backArt"></i><i class="sack"></i></div><h2>'+price+'</h2><p>'+t('odds')+'</p>'+line(t('sureRare'),t('packsOpened',p.pity.rare,20))+line(t('sureHero'),t('packsOpened',p.pity.hero,35)),byKey('openingPack',()=>free?open():ask(t('openingPack'),price,open),'gold',!free&&p.coins<100))
 }
 function saveOpt(){keep('tide-options',JSON.stringify(option))}
 views.settings=()=>{
+ const levels=score.levels(option)
+ const slider=(key,id)=>'<label class="split" for="'+id+'">'+t(key)+'<strong>'+Math.round(levels[key]*100)+'%</strong></label><input id="'+id+'" type="range" min="0" max="1" step=".05" value="'+levels[key]+'">'
  const check=k=>btn(t(k)+'　'+t(option[k]?'on':'off'),()=>{option[k]=!option[k];saveOpt();render(true)},'wide')
  const links=row(byKey('support',()=>{location.href='support.html?lang='+p.language}),byKey('privacy',()=>{location.href='privacy.html?lang='+p.language}))
  const consent=N.available()?btn(t('privacy')+' · '+t('settings'),async()=>{if(!await N.privacy())notice(t('adChoiceNone'))},'wide'):''
- return page('settings','<h2>'+t('language')+'</h2><div class="row wrap">'+langs.map((s,i)=>btn(s,()=>{p.language=locales[i];commit();render(true)},p.language===locales[i]?'active':'',false,'lang="'+locales[i]+'"')).join('')+'</div><h2>'+t('music')+'</h2><input id="vol" type="range" aria-label="'+t('volume')+'" min="0" max="1" step=".05" value="'+(option.volume??.45)+'">'+check('motion')+check('fast')+btn(t('banter')+'　'+t(Banter.on()?'on':'off'),()=>{option.banter=!Banter.on();saveOpt();render(true)},'wide',false,'data-key="banter"')+byKey('account',()=>go('account'),'wide')+links+consent)
+ return page('settings','<h2>'+t('language')+'</h2><div class="row wrap">'+langs.map((s,i)=>btn(s,()=>{p.language=locales[i];commit();render(true)},p.language===locales[i]?'active':'',false,'lang="'+locales[i]+'"')).join('')+'</div>'+slider('music','vol')+slider('sfx','sfxVol')+check('motion')+check('fast')+btn(t('banter')+'　'+t(Banter.on()?'on':'off'),()=>{option.banter=!Banter.on();saveOpt();render(true)},'wide',false,'data-key="banter"')+byKey('account',()=>go('account'),'wide')+links+consent)
 }
 function summaryOf(o,updated){
  if(!o)return t('empty')
@@ -80,7 +99,7 @@ views.account=()=>page('account','<h2>'+t('local')+'</h2>'+summaryOf(p)+'<p>'+t(
  row(byKey('exp',()=>backupDialog(false)),byKey('imp',()=>backupDialog(true)))+
  byKey('restore',()=>transfer(localStorage.getItem('tide.backup')),'wide',!localCopy('tide.backup'))+
  byKey('support',()=>{location.href='support.html?lang='+p.language},'wide'))
-// One completed optional ad gives one Tide token, twelve a day. Balance and daily count share one write.
+// 潮汐幣、每日次數、下場加成同時寫入。匯入存檔時三者都沿用本機紀錄。
 const AD_LIMIT=12
 const adDay=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 function adsLeft(){
@@ -93,14 +112,16 @@ function canWatch(){return !adFailed&&N.available()&&adsLeft()>0}
 function grantToken(){
  const left=adsLeft()
  if(!left)throw Error('AD_LIMIT')
- p.tokens++;p.adView={day:adDay(),count:AD_LIMIT-left+1};p.touched=true
+ p.tokens++;p.adView={day:adDay(),count:AD_LIMIT-left+1,tideBlessing:true};p.touched=true
  commit()
 }
 function walletUpdate(){}
 function adButton(){
- if(!N.available()||adFailed)return '<p>'+t('noAds')+'</p>'
+ const ready=p.adView?.tideBlessing===true?'<p>'+glyph('life')+'　'+t('blessingReady')+'</p>':''
+ if(!N.available()||adFailed)return ready+'<p>'+t('noAds')+'</p>'
  const left=adsLeft()
- return (left?byKey('watch',async()=>{
+ return (ready||(left?'<p>'+t('blessingOffer')+'</p>':''))+(left?byKey('watch',async()=>{
+  if(!canWatch()){render(true);return}
   let earned=false
   score.active(false)
   try{earned=await N.watch()}
@@ -108,7 +129,7 @@ function adButton(){
    if(!['REWARDED_AD_CANCELLED','BUSY'].includes(e?.code))adFailed=true
    render(true);notice(t(e?.code==='REWARDED_AD_CANCELLED'?'adClosed':'noAds'));return
   }finally{score.active(true);changed()}
-  if(earned){grantToken();render(true);notice(t('adEarned'))}
+  if(earned===true){grantToken();render(true);notice(t('adEarned'))}
  },'wide'):'')+'<p>'+t('daily',left)+'</p>'
 }
 function buy(item){

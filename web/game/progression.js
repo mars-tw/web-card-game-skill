@@ -238,9 +238,12 @@ function config(r){
  if(r.stage===2 && r.enemy)options.enemy=r.enemy
  return options
 }
-function begin(r,B){
+function begin(r,B,adView){
  const opts=config(r)
+ // 只有從地圖開戰才使用。開局成功才消耗，跟本場盤面一起存下，重開不再加。
+ if(!opts.retry&&adView?.tideBlessing===true)opts.tideBlessing=true
  r.battle=B.create(opts)
+ if(opts.tideBlessing)delete adView.tideBlessing
  // 通關憑證要記下開局用的規則，之後規則改版仍能照原樣重播。
  opts.rules=r.battle.rulesVersion
  r.options=opts;r.phase='battle';return r.battle

@@ -77,7 +77,9 @@ function drawRoute(r){
  '<div class="split"><small>'+t(ocean?'sea':'bay')+' · '+t(r.style)+(r.challenge?' · '+t('challenge'):'')+'</small>'+(r.relic?'<small>'+t(r.relic)+'</small>':'')+'</div><h2>'+title+'</h2>'
  if(r.stage===2)body+='<p>'+t('routeHint')+'</p>'
  body+=(r.stage===2?[route[1],alt]:[op]).map(id=>btn(art(G.byId[B.opponents[id].hero])+'<div><h3>'+t(id)+'</h3><span>'+t('tip_'+id)+'</span></div>',()=>{if(r.stage===2){r.enemy=id;commit();render(true)}},'choice '+(id===op?'active':''))).join('')
- return page('map',body+row(byKey('checkDeck',()=>showDeck(r.deck),'link'),byKey('abandon',abandon,'link')),byKey('fight',()=>{G.begin(r,B);commit();journey()},'gold'))
+ const adView=C.sync?null:p.adView
+ if(adView?.tideBlessing===true)body+='<p>'+glyph('life')+'　'+t('blessingReady')+'</p>'
+ return page('map',body+row(byKey('checkDeck',()=>showDeck(r.deck),'link'),byKey('abandon',abandon,'link')),byKey('fight',()=>{G.begin(r,B,adView);commit();journey()},'gold'))
 }
 function abandon(){
  ask(t('abandon'),t('keep'),()=>{G.closeRun(p);commit();home()})

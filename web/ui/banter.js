@@ -1,4 +1,20 @@
 'use strict'
+// 六位對手各有平靜、怒吼、受創三格。只取已經顯示的狀態，避免提前透露命中。
+const Rival=(()=>{
+ const ids=['heroIsoldLongdusk','heroMagisterVey','heroMoenTidearbiter','heroRuneFrostfang','heroScarra','heroSerHalden']
+ function portrait(id,mood='calm'){
+  const i=ids.indexOf(id)
+  if(i<0)return art(G.byId[id])
+  return '<span class="art expression" aria-hidden="true" data-mood="'+mood+'" style="background-image:url(assets/ui/faces'+(i<3?'A':'B')+'.webp);--row:'+(i%3*50)+'%"></span>'
+ }
+ const mood=s=>s.enemy.hp<=Math.ceil(s.enemy.maxHp*.3)?'hurt':'calm'
+ function react(emotion){
+  const el=game.querySelector('.heroEnemy .expression')
+  if(el)el.dataset.mood=emotion
+ }
+ return {portrait,mood,react}
+})()
+
 // 對手台詞。這一層只讀對局狀態：不改規則、不動對局亂數、不存檔，也不讓玩家等。
 const Banter=(()=>{
  const SHOW=2600,PAUSE=350,IDLE=25000,LOW=.3
@@ -61,10 +77,10 @@ const Banter=(()=>{
  }
  function arm(){clearTimeout(idle);idle=setTimeout(nudge,IDLE)}
  for(const type of ['pointerdown','keydown'])document.addEventListener(type,()=>{if(view==='duel')arm()})
- // 結算頁的一句話，留在頁面上慢慢看。用這場的數字挑句子，重新整理也不會換。
+ // 結算頁的一句話，留在頁面上慢慢看。用這場的數字挑句子，重開也不會換。
  function quote(id,won,n,cls=''){
   if(!on())return ''
-  const face=cls==='under'?'':art(G.byId[B.opponents[id].hero])
+  const face=cls==='under'?'':Rival.portrait(B.opponents[id].hero,won?'hurt':'calm')
   return '<div class="quote '+cls+'">'+face+speech(id,(won?'fall':'beat')+(1+Math.abs(n)%2))+'</div>'
  }
  return {on,speaks,slot,enter,watch,quote}

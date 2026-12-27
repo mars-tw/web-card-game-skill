@@ -49,6 +49,7 @@ function warmPoses(s){
 function showPose(uid,phase){
  const el=seat(uid),id=el?.dataset.pose
  if(!id)return
+ if(uid==='enemy'){Rival.react(phase==='death'||phase==='hurt'?'hurt':'angry');if(phase!=='death')return}
  let figure=el.querySelector('.pose')
  if(!figure){figure=document.createElement('i');figure.className='pose';figure.style.backgroundImage='url("'+Pose.src(id)+'")';el.append(figure)}
  figure.dataset.phase=phase
@@ -63,6 +64,7 @@ function clearPose(uid){
 }
 // 命中當下一次把整個動作的結果畫上去：受擊姿勢、傷害數字、破盾與剩餘生命。
 function land(f,atk){
+ score.land(f)
  const totals=new Map()
  for(const e of f.events){
   const who=e.uid||e.defenderSide||e.side
@@ -91,15 +93,18 @@ function land(f,atk){
 }
 async function animateTurn(frames){
  const time=Pose.tempo(option)
+ let previous
  for(const f of frames){
   const a=f.action,atk=a.type==='attack'?a.uid:f.side==='enemy'&&a.type!=='end'?'enemy':null
   const to=a.target==='hero'?(f.side==='player'?'enemy':'player'):a.target
-  if(f.side==='enemy'&&a.type==='play'){
-   const c=f.events.find(e=>e.card?.id)?.card
-   if(c)notice(t('enemy')+' · '+nameOf(c))
-  }
+  // spellCast 不保留牌名。上一幀手牌可以還原對手剛打出的法術。
+  const played=a.type==='play'&&(previous?.[f.side].hand.find(c=>c.uid===a.uid)||G.byId[seat(a.uid)?.dataset.card])
+  previous=f.state
+  if(f.side==='enemy'&&played)notice(t('enemy')+' · '+nameOf(played))
   if(a.type==='tide')game.classList.add('surge')
-  if(a.type!=='end')score.cue(a.type)
+  score.action(f,played,atk||to?time.anticipation:0)
+  if(f.side==='enemy'&&a.type!=='end')Rival.react('angry')
+  TideFX.cast(f,played)
   // 攻守標記不靠動態，低動態模式也看得出誰打誰。
   if(atk)seat(atk)?.classList.add('striker')
   if(to)seat(to)?.classList.add('struck')
@@ -115,6 +120,8 @@ async function animateTurn(frames){
    await wait(time.death)
   }
   actions=[];game.innerHTML=battlefield(f.state);game.classList.remove('surge');Banter.watch(f.state)
+  const hold=TideFX.arrive(f)
+  if(hold)await wait(hold)
  }
 }
 async function takeTurn(a){
@@ -131,6 +138,7 @@ async function takeTurn(a){
  if(s===p.carry?.battle)return endCarry()
  if(s.mode==='adventure'){
   G.settle(p);commit()
+  if(s.win&&s.stars)score.cue('quest')
   if(p.run.phase==='defeat'&&p.run.retryUsed&&N.available()){
    try{await C.guest();walletUpdate(await C.wallet());adFailed=false;commit()}catch{adFailed=true}
   }
@@ -155,7 +163,7 @@ function battlefield(s){
  ()=>selectUnit(c),'unit '+(guards(c)?'guards ':'')+(target(c.uid)?'aim':chosen===c.uid?'select':playable(c.uid)?'ready':''),false,uidAttr(c))
  const hand=s.player.hand.map(c=>btn(face(c,'','',B.cost(s,c)),()=>selectUnit(c),'bare '+(chosen===c.uid?'select':playable(c.uid)?'ready':''),false,uidAttr(c))).join('')
  const enemyCard=G.byId[B.opponents[s.enemyId].hero]
- const faceEnemy=btn(art(enemyCard)+'<div><b>'+t(s.enemyId)+'</b><strong class="vital">'+hearts(s.enemy.hp+'/'+s.enemy.maxHp)+'</strong></div>',()=>target('hero')?inspectAction(target('hero')):pop(t(s.enemyId),'<p>'+t('tip_'+s.enemyId)+'</p>',byKey('close',hide)),'heroEnemy '+(target('hero')?'aim':''),false,'data-unit="enemy" data-card="'+enemyCard.id+'" data-pose="'+enemyCard.id+'"')
+ const faceEnemy=btn(Rival.portrait(enemyCard.id,Rival.mood(s))+'<div><b>'+t(s.enemyId)+'</b><strong class="vital">'+hearts(s.enemy.hp+'/'+s.enemy.maxHp)+'</strong></div>',()=>target('hero')?inspectAction(target('hero')):pop(t(s.enemyId),'<p>'+t('tip_'+s.enemyId)+'</p>',byKey('close',hide)),'heroEnemy '+(target('hero')?'aim':''),false,'data-unit="enemy" data-card="'+enemyCard.id+'" data-pose="'+enemyCard.id+'"')
  const tide=mode=>byKey(mode,()=>inspectAction({type:'tide',mode}),'power',!legal.some(a=>a.mode===mode))
  const title=s.puzzle?t(s.puzzle==='trial'?'trialDesc':s.puzzle):t(s.style)+' · '+t(s.style+'Desc')
  const current=chosen?cardIn(s,chosen):null
@@ -188,4 +196,5 @@ document.addEventListener('pointerup',e=>{
  const id=drop?.closest('[data-unit]')?.dataset.unit
  const a=B.actions(duel).find(a=>a.uid===d.uid&&(a.target?a.target===(id==='enemy'?'hero':id):!!drop?.closest('.allyline')))
  if(a)inspectAction(a)
+ else score.cue('card_return')
 })

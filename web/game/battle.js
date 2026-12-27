@@ -232,13 +232,17 @@
     const enemyDef = opponents[enemyId];
     const ids = mode === 'fair' ? defaultDeck('guard') : opts.deck ?? defaultDeck(style);
     const retry = mode === 'adventure' && !!opts.retry;
+    // 裝置版看完廣告後，下一場冒險開局多 1 點生命。不得由存檔傳入任意加成量。
+    const baseHp = retry ? 35 : 30;
+    const bonusHp = mode === 'adventure' && !retry && opts.tideBlessing === true
+      ? Math.min(1, Math.floor(baseHp * 8 / 100)) : 0;
     const hp = mode === 'adventure' ? [15,18,21,24,30][stage-1] :
       mode === 'endless' ? 21 + Math.min(45, (stage - 1) * 2) :
       mode === 'boss' ? 34 : 28;
     const s = {
       rulesVersion: rules, mode, stage, set, style, enemyId, retry,
       challenge: !!opts.challenge, turn:'player', turnCount:1, over:false, win:false,
-      player:side('player', retry ? 35 : 30, ids),
+      player:side('player', baseHp + bonusHp, ids),
       enemy:side('enemy', hp, enemyDef.deck),
       serial:0, rng:seedNumber(seed), history:[], actionSeq:0,
       relics:[], upgrades:[], shellUsed:false, lanternUsed:false, revived:false,

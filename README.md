@@ -6,14 +6,18 @@
 
 ## 下載
 
-[App Store](https://apps.apple.com/tw/app/id6819988115)　[Android 安裝檔（APK）](https://github.com/mars-tw/web-card-game-skill/releases/download/v1.2.0/web-card-game-skill-1.2.0.apk)
+[App Store](https://apps.apple.com/tw/app/id6819988115)　[Android 安裝檔（APK）](https://github.com/mars-tw/web-card-game-skill/releases/download/v1.3.0/web-card-game-skill-1.3.0.apk)
+
+這一版重畫了 18 張卡，也替六位對手換上會隨戰況改變的表情。配樂和音效可以分開調整音量。
+
+Android 安裝檔使用測試簽章。更新前請先匯出存檔。如果裝置提示簽章不同，請保留原本的 App，以免進度遺失。
 
 ## 遊戲畫面
 
 <a href="docs/1.png"><img src="docs/1.png" width="345" alt="選好四張核心卡"></a>
 <a href="docs/2.png"><img src="docs/2.png" width="345" alt="存滿六格潮能"></a>
-<a href="docs/3.png"><img src="docs/3.png" width="345" alt="挑一件神器"></a>
-<a href="docs/4.png"><img src="docs/4.png" width="345" alt="戰後換牌"></a>
+<a href="docs/3.png"><img src="docs/3.png" width="345" alt="戰後換牌，調整牌組"></a>
+<a href="docs/4.png"><img src="docs/4.png" width="345" alt="查看傳說卡的能力"></a>
 
 ## 怎麼玩
 

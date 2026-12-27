@@ -11,7 +11,7 @@ const t=(key,...args)=>(TideLocale[key]?.[Math.max(0,locales.indexOf(p.language)
 const nameOf=c=>TideCards.name(c,p.language)
 const descOf=c=>TideCards.desc(c,p.language)
 const icon=n=>'<img class="icon" decoding="sync" src="assets/decor/icon-'+n+'.webp" alt="">'
-// 對戰與卡牌共用的手繪小圖示。每個圖示輪廓不同，不靠顏色也分得出來。
+// 對戰與卡牌共用的小圖示。每個圖示輪廓不同，不靠顏色也分得出來。
 const glyph=(n,alt='')=>'<img class="glyph" decoding="sync" src="assets/ui/mark-'+n+'.webp" alt="'+alt+'">'
 const hearts=n=>glyph('life',t('life'))+n
 const crystals=n=>glyph('mana',t('mana'))+n
@@ -96,7 +96,7 @@ function render(keep=false){
  document.body.className=(option.motion?'reduce ':'')+(p.equipped.back?'moon ':'')+(wears('frame')?'laurel ':'')+(wears('back')?'dragon ':'')
  game.className=view
  if(view!=='duel')game.style.removeProperty('--field')
- score.select(view==='duel'?(duel.stage===5||duel.mode==='boss'?'boss':'battle'):'home')
+ score.screen(view,p,duel,match)
  game.innerHTML=views[view]()
  if(old&&game.querySelector('.flow'))game.querySelector('.flow').scrollTop=old
  // 同一頁的小更新（開關、挑牌）不算換頁，連續點照樣有效。
@@ -143,6 +143,7 @@ async function perform(fn){
  busy=true
  const tid=setTimeout(()=>document.body.toggleAttribute('data-busy',true),540)
  try{const result=fn();if(result&&typeof result.then==='function')await result}catch(e){
+  score.cue('ui_error')
   const key=e.code||e.message
   if(key==='STORAGE')unsaved=true
   else if(key==='CONFLICT')openConflict(e.data?.conflict)
@@ -163,7 +164,7 @@ document.addEventListener('click',e=>{
  const again=finger&&echo(e.clientX,e.clientY,t)
  if(finger)lastTap={x:e.clientX,y:e.clientY,t,acted:again||busy?lastTap?.acted??-CALM:t}
  if(again||!b||b.disabled||busy||!b.isConnected)return
- score.unlock();score.cue('pick');perform(actions[b.dataset.do])
+ score.unlock();score.button(b);perform(actions[b.dataset.do])
 })
 function back(){
  if(sheet.open)return dismiss()
@@ -178,5 +179,4 @@ function back(){
 sheet.oncancel=e=>{e.preventDefault();if(!busy)dismiss()}
 window.addEventListener('tide-back',()=>{if(!busy)back()})
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy&&!sheet.open)back()})
-window.addEventListener('tide-active',e=>score.active(e.detail))
-document.addEventListener('visibilitychange',()=>score.active(!document.hidden))
+window.addEventListener('tide-active',e=>score.foreground(e.detail))

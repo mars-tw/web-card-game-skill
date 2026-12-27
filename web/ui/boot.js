@@ -15,7 +15,8 @@ try{
  const renewed=G.renew(p,B)
  if(p.run?.battle&&p.run.phase==='battle'&&p.run.battle.over)G.settle(p)
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&option.motion===undefined)option.motion=true
- score.volume(option.volume??.45)
+ const levels=score.levels(option)
+ score.volume(levels.music,levels.sfx)
  commit();render()
  if(renewed)notice(t('renewed'))
  offerCarry()
