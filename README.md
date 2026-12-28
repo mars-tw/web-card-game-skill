@@ -1,29 +1,29 @@
 # 裂潮卡牌｜漲潮進攻，退潮守住
 
-六格潮能存滿了。趁現在出手，還是替全隊套上聖盾，再撐一回合？
+六格潮能存滿了。趁現在出手，還是替場上所有友方隨從套上聖盾，再撐一回合？
 
 <img src="docs/cover.png" alt="裂潮卡牌" width="520">
 
 ## 下載
 
-[App Store](https://apps.apple.com/tw/app/id6819988115)　[Android 安裝檔（APK）](https://github.com/mars-tw/web-card-game-skill/releases/download/v1.3.0/web-card-game-skill-1.3.0.apk)
+[App Store](https://apps.apple.com/tw/app/id6819988115)　[Android 安裝檔（APK）](https://github.com/mars-tw/web-card-game-skill/releases/download/v1.4.0/web-card-game-skill-1.4.0.apk)
 
-這一版重畫了 18 張卡，也替六位對手換上會隨戰況改變的表情。配樂和音效可以分開調整音量。
+燈海公會帶來 40 張法術卡，先送你 4 張。把手牌拖到戰場上亮起的地方，放手就能出牌。
 
 Android 安裝檔使用測試簽章。更新前請先匯出存檔。如果裝置提示簽章不同，請保留原本的 App，以免進度遺失。
 
 ## 遊戲畫面
 
-<a href="docs/1.png"><img src="docs/1.png" width="345" alt="選好四張核心卡"></a>
-<a href="docs/2.png"><img src="docs/2.png" width="345" alt="存滿六格潮能"></a>
-<a href="docs/3.png"><img src="docs/3.png" width="345" alt="戰後換牌，調整牌組"></a>
-<a href="docs/4.png"><img src="docs/4.png" width="345" alt="查看傳說卡的能力"></a>
+<a href="docs/1.png"><img src="docs/1.png" width="345" alt="看準對手的聖盾，選牌反擊"></a>
+<a href="docs/2.png"><img src="docs/2.png" width="345" alt="接人上船，還是挑戰菁英？"></a>
+<a href="docs/3.png"><img src="docs/3.png" width="345" alt="選快攻流派，組好 20 張牌"></a>
+<a href="docs/4.png"><img src="docs/4.png" width="345" alt="借一副牌挑戰哈爾登"></a>
 
 ## 怎麼玩
 
-- 從收藏挑出四張核心卡，配上十六張基礎卡出航。
+- 第一次出航，先打一場再學換牌。到「收藏」打開「編輯牌組」，選快攻、法術、防守、亡語或控制，就能組出一副 20 張的牌。
 - 每趟打五場。戰後遇到新卡，可以換掉一張舊牌，也可以直接跳過。
-- 選一件神器，強化最常打出的那張牌。就算輸給首領，前面幾場賺到的金幣也帶得回港。
+- 想換個打法，就到每日挑戰借一副牌打首領。當天第一次獲勝能拿 35 金幣，午夜換題。
 
 ## 自己編譯
 

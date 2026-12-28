@@ -5,11 +5,11 @@
 (function (root, factory) {
   'use strict';
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('../templates/card-battle/core.js'), require('../templates/card-battle/cards.js'));
+    module.exports = factory(require('../templates/card-battle/core.js'), require('../templates/card-battle/cards.js'), require('./voyage-rules.js'));
   } else {
-    root.TideBattle = factory(root.CardCore, root);
+    root.TideBattle = factory(root.CardCore, root, root.TideVoyage);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (Core, Cards) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Core, Cards, Voyage) {
   'use strict';
 
   const RULES_VERSION = 'tiderend-battle-2';
@@ -134,7 +134,7 @@
   function setupRelics(s, opts) {
     if (s.mode === 'adventure') {
       const items = opts.relic ? [opts.relic] : [];
-      if (!items.every(id => relics.includes(id))) throw Error('unknownRelic');
+      if (!items.every(id => opts.voyage === true ? Voyage.isItem(id) : relics.includes(id))) throw Error('unknownRelic');
       s.relics = items;
       if (opts.upgrade) {
         const { slot, kind } = opts.upgrade;
@@ -152,6 +152,7 @@
         s.upgrades.push({ slot: n, kind });
       }
     }
+    Voyage.equip(s,opts);
     if (s.relics.includes('compass')) s.player.tide = 1;
     for (const u of s.upgrades) {
       const card = s.player.deck[u.slot];
@@ -168,6 +169,7 @@
       if (i >= 0) picks.push(team.deck.splice(i, 1)[0]);
     };
     if (team.side === 'player') {
+      if (s.voyage?.reserve != null) pull(c => c.slot === s.voyage.reserve);
       for (const u of s.upgrades) {
         if (u.kind === 'opening' && picks.length < n) pull(c => c.slot === u.slot);
       }
@@ -263,7 +265,7 @@
     }
     setupRelics(s, opts);
     const second = mode === 'adventure' && opts.first === 'enemy' ? book.second : null;
-    deal(s,s.player,(retry ? 5 : 4) + (second ? second.cards : 0));
+    deal(s,s.player,Math.min(Core.HAND_LIMIT,(retry ? 5 : 4) + (second ? second.cards : 0) + Voyage.extraCards(s)));
     deal(s,s.enemy,mode === 'adventure' ? (stage === 1 ? 2 : 3) : 4);
     // Paired simulation can change initiative without redealing either deck.
     // Ranked modes never accept a side-order override.
@@ -273,6 +275,7 @@
       s.player.mana = s.player.manaMax = 0;
       Core.advanceTurn(s,{phase:'startEnemy'},rngFor(s));
       enemyTurn(s,{capture:false,events:[],frames:[]});
+      if (s.voyage && !s.over) s.player.mana += Voyage.extraMana(s);
       if (second && !s.over) {
         s.player.mana += second.mana;
         s.player.tide = Math.min(Core.TIDE_MAX,s.player.tide + second.tide);
@@ -352,7 +355,7 @@
       won, maxHp:s.player.maxHp, hpLeft:s.player.hp, tidebreaksUsed:Number(s.tideUsed),
     }).count;
     s.bonus = won && s.challenge && s.turnCount <= 8;
-    s.coins = won && s.mode === 'adventure' ? 25 + (s.stars - 1) * 10 + (s.bonus ? 5 : 0) : 0;
+    s.coins = won && s.mode === 'adventure' ? 25 + (s.stars - 1) * 10 + (s.bonus ? 5 : 0) + Voyage.prize(s) : 0;
   }
   function settle(s, a, events) {
     if (!s.firstFull && s.player.tide === Core.TIDE_MAX) s.firstFull = s.turnCount;
@@ -452,6 +455,7 @@
         }
       }
     }
+    if (s.voyage) Voyage.react(s,a,key,events,rng);
     resolveStyle(s,key,events,before);
     recordProgress(s,events,previousHp);
     settle(s,a,events);
@@ -506,6 +510,7 @@
     }
     const ally = side.field.find(m=>m.uid===a.target);
     const target = foe.field.find(m=>m.uid===a.target);
+    if (c.faction==='beacon') return Core.beaconScore(side,foe,c,ally,target);
     if (target) {
       if (c.effect==='polymorph') {
         if (c.silenceOnly && !target.shield && !target.keywords.length) return -2;

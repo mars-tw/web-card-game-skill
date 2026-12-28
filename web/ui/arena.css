@@ -16,8 +16,6 @@
 .resources .power:not(:disabled){border:1px solid #6df8ff;background:linear-gradient(#287791,#123b54);box-shadow:0 0 10px #00d5ff66}
 .resources .power:disabled{opacity:.75}
 .ranks,.hand{display:flex;align-items:center;justify-content:safe center;gap:clamp(4px,1.4vw,10px);overflow-x:auto;overflow-y:hidden;padding:6px 4px;overscroll-behavior-x:none}
-.ranks{background:radial-gradient(ellipse at 50% 100%,#b6daff22,transparent 70%);border-bottom:1px solid #e7c57a77}
-.ranks:empty:after{content:'';width:30px;height:30px;opacity:.3;background:url(../assets/decor/icon-compass.webp) center/contain no-repeat}
 .unit{position:relative;min-width:44px;height:min(100%,139px);max-width:23%;flex:0 0 auto;aspect-ratio:.73;background:#061224;border:2px solid #ebc884;border-radius:48% 48% 17% 17%;padding:0;box-shadow:0 5px 13px #020912;text-shadow:0 1px 3px #000}
 .unit .art{width:100%;height:100%;border-radius:inherit}
 /* 姿勢圖集每格 400×320，腳底對齊底邊。人物比卡框大，出手時可以伸出框外。 */
@@ -48,8 +46,8 @@
 .orders button,.resources button{min-width:44px}
 .brief,.aimText{width:100%;padding:4px 12px;background:#061426e0;border:none;border-block:1px solid #ffcf8044;color:#e9d29a;align-self:center;font-size:clamp(12px,3vw,15px);font-weight:500;line-height:1.3}
 .aimText{color:white;background:#167686}
-.hand button{height:min(100%,192px,29vw);flex:0 0 auto;aspect-ratio:.7;touch-action:pan-x}
-.unit{touch-action:pan-x}
+.hand button{height:min(100%,192px,29vw);flex:0 0 auto;aspect-ratio:.7}
+.arena .hand,.arena .ranks,.arena .hand button,.arena .unit{touch-action:none}
 .hand .card{height:100%;min-width:0}
 .hand .card strong{font-size:clamp(10px,1.45vh,14px)}
 .ready,.hand .ready .card{border-color:#81f6f0;box-shadow:0 0 0 1px #67fff1,0 0 10px #28fffd80}
@@ -61,15 +59,12 @@
 .arena.talk{--say:40px;grid-template-rows:minmax(51px,.72fr) var(--say) minmax(0,1.38fr) minmax(44px,.56fr) minmax(0,1.38fr) minmax(48px,.68fr) minmax(0,1.5fr) minmax(52px,.78fr)}
 .say{display:flex;align-items:center;justify-content:center;pointer-events:none;position:relative;z-index:1}
 .speech{position:relative;max-width:min(100%,520px);padding:3px 10px;border:1px solid #c99b4e;border-radius:12px;background:#f4e7c6;color:#2a1c0b;text-shadow:none;font:600 clamp(12px,3vw,15px)/1.28 system-ui,"Microsoft JhengHei",sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 3px 9px #0208148c}
-.speech:before{content:'';position:absolute;top:-6px;left:var(--tail,24px);width:9px;height:9px;transform:rotate(45deg);background:inherit;border:inherit;border-right:0;border-bottom:0;border-radius:2px 0 0}
 .speech.fresh{animation:speak .18s ease-out both}
 @keyframes speak{from{opacity:0;translate:0 5px}}
 .quote{display:flex;align-items:center;gap:13px;margin:12px 0}
 .quote .art{flex:none;width:52px;aspect-ratio:1;border-radius:50%;border:2px solid var(--gold)}
 .quote .speech{padding:7px 12px;font-size:15px;line-height:1.4}
-.quote .speech:before{top:calc(50% - 5px);left:-6px;border:inherit;border-top:0;border-right:0;border-radius:0 0 0 2px}
 .quote.under{justify-content:flex-end;margin-top:-4px;padding-right:10px}
-.quote.under .speech:before{top:-6px;left:auto;right:26px;border:inherit;border-right:0;border-bottom:0;border-radius:2px 0 0}
 @media(min-width:700px) and (min-height:600px){.arena.talk{--say:46px}}
 @media(min-width:990px) and (min-height:620px){.intel{display:block;align-self:center;max-height:90%;overflow:auto;width:min(32%,390px);padding:18px;background:#051326e6;border:1px solid var(--line);border-radius:14px}}
 @media(min-width:700px) and (min-height:600px){.ranks .unit{height:auto;width:min(101px,calc((100% - 62px)/7));max-width:none}}
@@ -99,7 +94,6 @@
  .say{grid-area:say}.speech{font-size:12px;line-height:1.25;padding:3px 8px}
  .talk .brief,.talk .aimText{font-size:12px;padding:3px 8px}
  .quote.under{position:relative;margin:-64px 72px 24px 0;min-height:40px}.quote.after{position:relative;margin:-68px 12px 12px;min-height:56px}
- .quote.under .speech:before{top:calc(50% - 5px);right:-6px;border:inherit;border-left:0;border-bottom:0}
 }
 @media(max-height:480px) and (max-width:700px){
  .say{display:none}.arena,.arena.talk{grid-template-rows:repeat(6,minmax(0,1fr))}.arena.talk{grid-template-areas:"foe e" "brief e" "mana a" "mana a" "order hand" "order hand"}
@@ -129,3 +123,131 @@
 .heroEnemy[data-card=heroMagisterVey] .expression{filter:brightness(1.18)}
 .heroEnemy[data-card=heroScarra] .expression{filter:brightness(1.3)}
 .heroEnemy.hit .impact{left:0;width:clamp(42px,6.8vh,72px);text-align:center}
+/* The action summary replaces the center strip. It never overlays the hand or tap targets. */
+.arena .brief.recap{
+ display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;width:100%;
+ height:100%;max-height:60px;padding:3px 12px;text-align:left;overflow:hidden;
+ background:linear-gradient(90deg,#071429e8,#102d44f5 36%,#102b41f5 65%,#071429e8);
+ border-color:#cdaf7585;box-shadow:inset 0 1px #ffdc8c16,inset 0 -1px #ffdc8c16
+}
+.recap>.art,.recap>.icon,.moveList .art,.moveList .icon{width:36px;height:36px;flex:none;border:1px solid #ba9359;border-radius:50%;background-color:#071629}
+.recap .moveText{display:flex;flex-direction:column;flex:1 1 24em;max-width:24em;min-width:0;line-height:1.27}
+.recap .moveText>*{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
+.recap .moveText b{color:#f7d594;font-size:clamp(12px,2.85vw,14px)}
+.recap .lastMove,.recap .compactCount{color:#e2f3fc;font-size:clamp(12px,3.3vw,15px)}
+.recap .compactCount{display:none}
+.recap.short .fullCount,.recap.short .lastMove{display:none}
+.recap.short .compactCount{display:block}
+.moveLoss{white-space:nowrap;font-size:15px;flex:none;color:#ffcbb5;font-variant-numeric:tabular-nums}
+.moveList{padding:0;margin:4px 0 14px;list-style:none}
+.moveList li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #bba07140;text-align:left}
+.moveList b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.moveList small{display:block;margin-top:3px}
+.moveOrder{width:1.1em;color:#efc77f;font-family:Georgia,serif;text-align:center}
+.moveSummary strong{white-space:nowrap}
+.exchangeUnit{display:flex;align-items:center;gap:9px;text-align:left;font-size:.94rem;padding:7px 0;border-bottom:1px solid #9cb8cb30}
+.exchangeUnit .art{flex:none;width:40px;height:40px;border:1px solid #d8b573;border-radius:9px}
+.exchangeUnit small{display:block;color:#91e1ed;font-size:12px}
+.exchangeUnit[data-side=enemy] small,.exchangeUnit .fall{color:#ffb2a5}
+.exchangeUnit>b{margin-left:auto;max-width:48%;text-align:right;font-weight:600;color:#f6d697}
+.exchange .split{min-height:38px}
+.exchangeLife{flex-wrap:wrap}
+.exchange .glyph{vertical-align:middle;margin-right:4px}
+dialog:has(.exchange)>.row:last-child{position:sticky;bottom:-18px;z-index:2;background:#07182a;padding:6px 0 9px;box-shadow:0 -6px 8px #07182add}
+@media(max-height:540px){dialog:has(.exchange) .detail{grid-template-columns:64px 1fr;margin:4px 0}dialog:has(.exchange) .detail .card{width:64px}dialog:has(.exchange) .detail .card strong{display:none}}
+.settings .quickHelp{margin:-2px 2px 14px;font-size:.9rem}
+@media(max-height:540px){
+ .arena .brief.recap{padding:2px 6px;gap:5px;min-height:0}
+ .recap>.art,.recap>.icon{display:none}
+ .recap .moveText b,.recap .moveText span{font-size:12px}
+ .recap .fullCount,.recap .lastMove{display:none}
+ .recap .compactCount{display:block}
+ .recap .moveLoss{font-size:12px}
+ .recap .moveLoss .glyph{display:none}
+}
+@media(max-height:480px) and (max-width:700px){
+ .recap .moveLoss{display:none}
+}
+/* U4 甲板：甲板圖的兩舷對準場上兩排，中央保留回顧／預告按鈕。 */
+.arena{position:relative;isolation:isolate}
+.seaDeck{position:absolute;grid-column:1;grid-row:2/5;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:url(../assets/ui/combat-deck.webp) center/100% 100% no-repeat;opacity:.8}
+.talk .seaDeck{grid-row:3/6}
+@media(max-height:540px){
+ .arena .seaDeck{grid-column:2;grid-row:1/-2}
+}
+@media(max-height:480px) and (max-width:700px){
+ .arena .seaDeck{grid-row:1/5}
+}
+.seaDeck i{position:absolute;display:block;mix-blend-mode:screen;pointer-events:none}
+.deckLamp{width:11%;aspect-ratio:1/1.45;top:15%;left:4.5%;transform:translate(-50%,-70%);background:url(../assets/ui/combat-flame.webp) 0 0/800% 600% no-repeat;animation:lampCols .32s steps(8) infinite,lampRows 1.92s steps(6) infinite}
+.deckLamp.starboard{left:95.3%;top:75%;animation-delay:-.16s,-.8s}
+@keyframes lampCols{to{background-position-x:114.285714%}}
+@keyframes lampRows{to{background-position-y:120%}}
+.deckFoam{width:14%;aspect-ratio:1;top:49%;left:7%;transform:translateY(-50%);background:url(../assets/ui/combat-splash.webp) 0 0/400% 400% no-repeat;animation:foamCols .23s steps(4) infinite,foamRows .92s steps(4) infinite,foamDim .92s linear infinite}
+.deckFoam.starboard{left:80%;animation-delay:-.13s,-.59s,-.59s}
+@keyframes foamCols{to{background-position-x:133.333333%}}
+@keyframes foamRows{to{background-position-y:133.333333%}}
+@keyframes foamDim{0%,100%{opacity:0}36%,60%{opacity:.75}}
+.deckRain{inset:0;background:url(../assets/ui/combat-rain0.webp) 0 0/280px 280px,url(../assets/ui/combat-rain1.webp) 0 0/390px 390px;background-blend-mode:screen;opacity:.17;animation:deckRain .7s steps(13) infinite}
+@keyframes deckRain{
+ 35%{background-position:55px 286px,-40px 173px;opacity:.25}
+ 70%{background-position:140px 562px,28px 358px;opacity:.13}
+ 100%{background-position:280px 840px,0 390px}
+}
+.arena .brief,.arena .brief.recap,.arena .aimText{background-color:#051729db;border:none;text-shadow:0 1px 4px #07101c}
+.arena .brief:not(.recap){font-size:clamp(13px,3.4vw,15px)}
+.hand .card strong{font-size:clamp(11px,1.5vh,14px)}
+@media(max-height:540px){.arena .brief:not(.recap),.arena .aimText{font-size:12px}}
+@media(max-height:480px) and (max-width:700px){.arena .brief:not(.recap),.arena .aimText{font-size:11px}}
+.trialGesture{display:flex;align-items:center;justify-content:center;gap:10px;color:#cfecff;text-wrap:balance;text-align:left;max-width:380px;line-height:1.4;font-size:clamp(14px,3.5vw,17px)}
+.trialGesture img{flex:none;width:40px;height:40px}
+.resources .power{touch-action:none}
+.resources .power:enabled{box-shadow:0 0 11px #50d6fa7a,inset 0 -3px 0 #052641}
+.duel .ready:is(.unit,.bare),.duel .power:enabled{cursor:grab}
+.inGrip{opacity:.55}
+.duel .dropZone:not(.ranks){box-shadow:0 0 12px #42e1ff,0 0 0 2px #b2ffff}
+.duel .dropZone.ranks{box-shadow:inset 0 -16px 32px #25c3f559}
+.duel .dropZone.dropHere:not(.ranks){box-shadow:0 0 20px #ffc368,0 0 0 3px #fff1b8;filter:brightness(1.24)}
+.duel .dropZone.dropHere.ranks{box-shadow:inset 0 0 44px #ffe49a8c}
+.heldCard,.dropGuide,.combatCaption{position:fixed;pointer-events:none;z-index:15;text-shadow:0 2px 3px #041021}
+.heldCard{top:0;left:0;width:54px;filter:drop-shadow(0 7px 4px #020a13a6);opacity:.94}
+.heldCard>.art{width:54px;height:62px;border:2px solid #ffe790;border-radius:12px}
+.heldCard>.icon{width:50px;height:50px}
+.heldCard .card strong,.heldCard .card .hp,.heldCard .card .pow{display:none}
+.heldCard .card .art{bottom:0}
+.dropGuide,.combatCaption{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;padding:2px 5px;overflow:hidden;line-height:1.24;font-size:clamp(13px,3.6vw,16px);color:#bcf3ff;background:#071e33;font-weight:650}
+.dropGuide.lockedOn{color:#ffe39a;background:#32271a}
+.combatCaption{z-index:12;text-align:left;background:#07182af7}
+.combatCaption>.art{height:90%;aspect-ratio:1;flex:none;border-radius:5px}
+.combatCaption b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.combatCaption small{flex:none;font-size:clamp(12px,3.3vw,15px)}
+.combatCaption .comboCount{flex:none;color:#ffeeb0;font:700 clamp(14px,3.6vw,19px) var(--font)}
+.combatCaption.rare small,.combatCaption.rare b{color:#94e6ff}
+.combatCaption.epic small,.combatCaption.epic b{color:#ebc8ff}
+.combatCaption.legendary small,.combatCaption.legendary b{color:#ffcf71}
+.hand .casting .card{box-shadow:0 0 14px #89f8fc;filter:brightness(1.19)}
+.duel .unit.epicArrival{border-color:#e9bbff;box-shadow:0 0 16px #c66bff}
+.duel .unit.rareArrival{border-color:#b3f7ff;box-shadow:0 0 16px #52d2ff}
+.tideFilm.epic{filter:hue-rotate(59deg) brightness(1.12)}
+.tideFilm.foam{background-image:url(../assets/ui/combat-splash.webp)}
+.tideFilm.flame{background-image:url(../assets/ui/combat-flame.webp);background-size:800% 600%}
+.tideFilm.surge{filter:brightness(1.08)}
+.impact,.heroEnemy .impact,.resources .impact{pointer-events:none}
+@media(max-height:540px){
+ .dropGuide,.combatCaption{font-size:12px;line-height:1.17;flex-wrap:wrap;align-content:center;gap:2px 7px}
+ .combatCaption>.art{display:none}
+ .combatCaption b{max-width:100%}
+}
+@media(max-height:480px) and (max-width:700px){
+ .combatCaption small{display:none}
+ .dropGuide,.combatCaption{font-size:11px}
+}
+body.reduce .seaDeck i,.rapid .seaDeck i{display:none}
+@media(prefers-reduced-motion:reduce){.seaDeck i{display:none}}
+
+.seaDeck .soaked{height:45%;inset-inline:0;box-shadow:inset 0 0 58px #4aceff66,inset 0 -22px 32px #8afafa58;animation:deckDrain 1.85s ease-out both}
+.soaked[data-lane=enemyline]{top:0}
+.soaked[data-lane=allyline]{bottom:0}
+@keyframes deckDrain{from{opacity:1}to{opacity:0}}
+.duel .hit.unit{z-index:8}
+.duel .aimText{overflow-wrap:anywhere;text-wrap:balance}

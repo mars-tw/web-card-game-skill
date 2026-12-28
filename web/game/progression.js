@@ -1,9 +1,9 @@
 /* Persistent local game model. No DOM, no network. All changes commit as one profile. */
 (function(root,factory){
  const node=typeof module!=='undefined' && module.exports
- const g=factory(node?require('../templates/card-battle/cards.js'):root,node?require('../templates/card-battle/core.js'):root.CardCore)
+ const g=factory(node?require('../templates/card-battle/cards.js'):root,node?require('../templates/card-battle/core.js'):root.CardCore,node?require('./voyage-rules.js'):root.TideVoyage)
  if(node)module.exports=g;else root.TideProgress=g
-})(globalThis,function(C,Core){
+})(globalThis,function(C,Core,V){
 'use strict'
 const pool=C.CARD_POOL,byId=Object.fromEntries(pool.map(c=>[c.id,c]))
 const styles=['aggro','spell','guard','death','control']
@@ -45,6 +45,14 @@ function mend(p,ids){
 function own(p,arr,n=20){validate(arr,n); if(arr.some(id=>arr.filter(x=>x===id).length>count(p,id)))fail('BAD_DECK');return true}
 function fresh(){
  return {version:2,touched:false,coins:0,tokens:0,stats:{wins:0,losses:0,packsOpened:0},collection:{...starter},deck:keys.flatMap(x=>[x,x]),core:['wolf','firebolt','footman','shieldUp'],style:'aggro',pity:{rare:0,hero:0},freePack:true,packs:[],lastPack:null,clears:0,clearIds:[],proofs:[],freeUsed:0,revivals:{},claimed:[],unlocked:[],history:[],awards:[],best:{},trial:false,equipped:{back:false,art:false},run:null,carry:null,legacy:{},region:'home',language:'zh-Hant'}
+}
+// A one-time welcome gift, independent of the player's free pack, deck and balances.
+function beaconGift(p){
+ const ids=['beacon01','beacon02','beacon03','beacon04']
+ if(p.beaconGift || ids.some(id=>!byId[id] || qty(p.collection[id])===Number.MAX_SAFE_INTEGER))return false
+ for(const id of ids)p.collection[id]=qty(p.collection[id])+1
+ p.beaconGift=true
+ return true
 }
 function fromLegacy(bundle,device={}){
  if(bundle.schema!=='card-save-r32'||!bundle.stats||!bundle.deck||!bundle.collection||Array.isArray(bundle.collection))fail('INVALID_SAVE')
@@ -146,8 +154,35 @@ function board(s,stage){
   if(!Array.isArray(cards)||cards.some(c=>!c||(!Object.hasOwn(byId,c.id)&&c.id!=='token')||!/^[a-z0-9_:-]+$/i.test(c.uid)||!Number.isFinite(c.cost)||c.type==='minion'&&!numbers(c,'attack health')))fail('INVALID_SAVE')
  }
 }
+// Challenge checkpoints are separate from the collection. Rebuild from their own rules
+// and commands so a partial board cannot invalidate the main save or award a false best.
+function restoreMatch(record,B){
+ if(record==null)return null
+ const {mode,stage,options,battle}=record
+ if(!['fair','boss','endless'].includes(mode)||!Number.isSafeInteger(stage)||stage<1||options?.mode!==mode||
+    options.stage!==stage||!B.supports(battle?.rulesVersion)||!Array.isArray(battle.history)||
+    (mode==='boss'&&stage!==1)||(record.week!==undefined&&!Number.isSafeInteger(record.week)))fail('INVALID_MATCH')
+ const replayed=B.replay({...options,rules:battle.rulesVersion},battle.history)
+ return {...record,battle:replayed}
+}
+function practiceRecords(store=localStorage){
+ let raw
+ try{raw=JSON.parse(store.getItem('tide.practice'))}catch{return {}}
+ if(!raw||Array.isArray(raw)||typeof raw!=='object')return {}
+ const valid={}
+ for(const [k,v] of Object.entries(raw)){
+  if(!/^(?:fair|boss|endless)(?:-?\d+)?$/.test(k))continue
+  if(k.startsWith('boss')&&typeof v?.win==='boolean'&&numbers(v,'turns damage')){
+   valid[k]={win:v.win,turns:v.turns,damage:v.damage}
+  }else if(Number.isSafeInteger(v)&&v>=0)valid[k]=v
+ }
+ return valid
+}
 function checked(save){
  if(!save||save.version!==2||!save.stats||!save.collection||!save.equipped||qty(save.coins)!==save.coins||qty(save.tokens)!==save.tokens)fail('INVALID_SAVE')
+ if(save.daily!=null&&['day','best'].some(k=>qty(save.daily[k])!==save.daily[k]))fail('INVALID_SAVE')
+ if(save.beaconGift!=null&&typeof save.beaconGift!=='boolean')fail('INVALID_SAVE')
+ if(save.deckStyle!=null&&!styles.includes(save.deckStyle))fail('INVALID_SAVE')
  for(const [key,n] of Object.entries(save.collection))if(!Object.hasOwn(byId,key.split('#')[0])||!/^[A-Za-z0-9]+(#tide|#foil)?$/.test(key)||qty(n)!==n)fail('INVALID_SAVE')
  own(save,save.deck);own(save,save.core,4)
  if(!save.pity||['rare','hero'].some(k=>qty(save.pity[k])!==save.pity[k])||['wins','losses','packsOpened'].some(k=>qty(save.stats[k])!==save.stats[k]))fail('INVALID_SAVE')
@@ -161,6 +196,30 @@ function checked(save){
   if(['victory','complete','swap','forge','relic'].includes(r.phase)&&r.results.length!==r.stage)fail('INVALID_SAVE')
   if(r.results.some(x=>!numbers(x,'stage hp stars coins turns')||!foes.includes(x.enemy)))fail('INVALID_SAVE')
   if(r.enemy&&!['op_magister_vey','op_scarra'].includes(r.enemy))fail('INVALID_SAVE')
+  if(r.voyage!=null&&typeof r.voyage!=='boolean')fail('INVALID_SAVE')
+  if(r.voyage){
+   if(typeof r.id!=='string'||!r.id.length||!V.distinct(r.treasures)||r.treasures.includes('compass')||
+      r.treasures.length>Math.floor(r.results.length/2)||r.treasures.length>2||
+      r.relic!=null&&(!V.isItem(r.relic)||r.treasures.includes(r.relic))||
+      r.passage!=null&&!V.paths(r.stage).includes(r.passage))fail('INVALID_SAVE')
+   const found=[]
+   for(const x of r.results){
+    if(x.passage!=null&&!V.paths(x.stage).includes(x.passage))fail('INVALID_SAVE')
+    if(V.bounty(x.passage)){
+     const before={id:r.id,relic:x.stage===2?null:r.relic,treasures:found}
+     if(x.treasure!==V.finds(before,x.stage)[0])fail('INVALID_SAVE')
+     found.push(x.treasure)
+    }else if(x.treasure!=null)fail('INVALID_SAVE')
+   }
+   if(found.length!==r.treasures.length||found.some((id,i)=>r.treasures[i]!==id))fail('INVALID_SAVE')
+   if(['battle','defeat'].includes(r.phase)){
+    const s=r.battle
+    const items=[r.relic,...r.treasures].filter(Boolean)
+    if(!s?.voyage||!V.distinct(s.relics)||!V.distinct(s.voyage.used)||
+       items.length!==s.relics.length||items.some((id,i)=>s.relics[i]!==id)||
+       s.voyage.used.some(id=>!s.relics.includes(id))||s.voyage.path!==(r.passage??null))fail('INVALID_SAVE')
+   }
+  }
   if(!r.core.every((id,i)=>id===r.deck[i])||r.core.length!==4||!Array.isArray(r.choices)||r.choices.some(id=>!Object.hasOwn(byId,id)))fail('INVALID_SAVE')
   if(['battle','defeat'].includes(r.phase)){if(!r.options)fail('INVALID_SAVE');board(r.battle,r.stage)}
  }
@@ -195,6 +254,11 @@ function read(store=localStorage){
 }
 function score(c,s){
  let k=c.keywords||[],has=(...t)=>t.some(a=>k.includes(a))
+ if(c.faction==='beacon'){
+  const effect=Core.SPELL_EFFECTS[c.effect]
+  if(s==='guard'&&(effect.shield||effect.shieldAll||effect.trait==='taunt'))return 4
+  if(s==='control'&&(effect.freeze||effect.silence||effect.sheep||effect.freezeAll))return 5
+ }
  if(s==='spell')return c.type==='spell'?3:has('spellpower','resonance')?2:0
  if(s==='aggro')return has('charge','bloodtrail')?4:c.axis==='aggro'&&c.type==='minion'?1:0
  if(s==='guard')return has('divineshield','shieldwall')||c.effect==='giveShield'?4:has('taunt')?2:0
@@ -212,12 +276,13 @@ function build(core,s,rules){
  for(const id of [...seed,...seed,...keys])if(d.length<20&&canAdd(d,id))d.push(id)
  validate(d);return d
 }
-function draft(p,core,style,region='home',challenge=false){
+function draft(p,core,style,region='home',challenge=false,voyage=false){
  own(p,core,4)
  if(p.run)fail('ACTIVE_RUN')
  if(!['home','sea'].includes(region)||region==='sea'&&!p.unlocked.includes('sea'))fail('LOCKED')
  p.style=style;p.core=core.slice();p.region=region
  p.run={id:uid(),stage:1,mode:'adventure',phase:'map',region,style,deck:build(core,style),core:core.slice(),relic:null,upgrade:null,challenge:!!challenge,retryUsed:false,reviveUsed:false,events:[],choices:[],results:[],proofs:[],enemy:null,started:Date.now()}
+ if(voyage)Object.assign(p.run,{voyage:true,treasures:[],passage:null})
  p.touched=true
  return p.run
 }
@@ -232,10 +297,20 @@ function offer(r,rng){
  }
  return offer
 }
+function passage(r,id){
+ if(!r.voyage||r.phase!=='map'||!V.paths(r.stage).includes(id))fail('BAD_PHASE')
+ r.passage=id
+}
 function config(r){
  if(!r||!['map','retry'].includes(r.phase))fail('BAD_PHASE')
  let options={mode:'adventure',style:r.style,stage:r.stage,region:r.region,relic:r.relic,upgrade:r.upgrade,deck:r.deck.slice(),challenge:r.challenge,retry:r.phase==='retry',seed:Math.floor(Math.random()*2147483646)+1}
  if(r.stage===2 && r.enemy)options.enemy=r.enemy
+ if(r.voyage){
+  options.voyage=true
+  options.passage=r.passage??V.paths(r.stage)[0]??null
+  options.treasures=r.treasures.slice()
+  if(options.retry&&r.rescueSlot!=null)options.rescueSlot=r.rescueSlot
+ }
  return options
 }
 function begin(r,B,adView){
@@ -243,6 +318,7 @@ function begin(r,B,adView){
  // 只有從地圖開戰才使用。開局成功才消耗，跟本場盤面一起存下，重開不再加。
  if(!opts.retry&&adView?.tideBlessing===true)opts.tideBlessing=true
  r.battle=B.create(opts)
+ if(r.voyage)r.passage=opts.passage
  if(opts.tideBlessing)delete adView.tideBlessing
  // 通關憑證要記下開局用的規則，之後規則改版仍能照原樣重播。
  opts.rules=r.battle.rulesVersion
@@ -255,6 +331,14 @@ function settle(p,rng=Math.random){
  const coins=qty(s.coins)
  p.coins+=coins;p.stats.wins++
  const result={stage:r.stage,hp:s.player.hp,stars:s.stars,coins,turns:s.turnCount,bonus:!!s.bonus,tide:!!s.tideUsed,enemy:s.enemyId}
+ if(r.voyage){
+  result.passage=r.passage
+  result.extraGold=V.prize(s)
+  if(V.bounty(r.passage)){
+   result.treasure=V.finds(r,r.stage)[0]
+   r.treasures.push(result.treasure)
+  }
+ }
  r.results.push(result)
  r.proofs.push({options:r.options,history:s.history})
  r.battle=null
@@ -270,7 +354,10 @@ function settle(p,rng=Math.random){
  return true
 }
 function rewards(r){if(r.phase!=='victory')fail('BAD_PHASE');r.phase='swap'}
-function next(r){r.phase='map';r.stage++;r.options=null;r.choices=[];r.enemy=null}
+function next(r){
+ r.phase='map';r.stage++;r.options=null;r.choices=[];r.enemy=null
+ if(r.voyage){r.passage=V.paths(r.stage)[0]??null;delete r.rescueSlot}
+}
 function swap(r,id,slot){
  if(r.phase!=='swap')fail('BAD_PHASE')
  if(id!==null){
@@ -285,15 +372,19 @@ function swap(r,id,slot){
  else next(r)
 }
 function relic(r,id){
- if(r.phase!=='relic'||!['compass','shell','lantern'].includes(id)||r.relic)fail('BAD_PHASE')
+ if(r.phase!=='relic'||r.relic||!V.offerings(r).includes(id))fail('BAD_PHASE')
  r.relic=id;next(r)
 }
 function upgrade(r,slot,kind){
  if(r.phase!=='forge'||!Number.isInteger(slot)||slot<0||slot>3||r.upgrade||!['cost','opening'].includes(kind)||kind==='cost'&&byId[r.deck[slot]].cost<2)fail('BAD_PHASE')
  r.upgrade={slot,kind};next(r)
 }
-function retry(r,B){
+function retry(r,B,slot=null){
  if(r.phase!=='defeat'||r.retryUsed)fail('BAD_PHASE')
+ if(slot!==null){
+  if(!r.voyage||!Number.isInteger(slot)||slot<0||slot>=r.deck.length)fail('BAD_PHASE')
+  r.rescueSlot=slot
+ }
  r.retryUsed=true;r.phase='retry';return begin(r,B)
 }
 function revive(p,B,method){
@@ -349,5 +440,5 @@ function recycle(p,key){
  p.collection[key]--;p.coins+=C.DISMANTLE_VALUE[byId[id].rarity]
 }
 function updateProfile(save){const p=Object.assign(fresh(),save); p.stats=Object.assign(fresh().stats,p.stats);return p}
-return {fresh,checked,read,save,fromLegacy,updateProfile,uid,copy,qty,count,total,max,canAdd,own,validate,styles,seeds,keys,faces,byId,pool,costs,score,suggest,build,draft,targets,config,begin,settle,rewards,swap,relic,upgrade,retry,revive,renew,carryFrom,carryBattle,carryClose,CARRY_GOLD,closeRun,pack,recycle,reserveCopies,LOCAL}
+return {fresh,beaconGift,checked,restoreMatch,practiceRecords,read,save,fromLegacy,updateProfile,uid,copy,qty,count,total,max,canAdd,own,validate,styles,seeds,keys,faces,byId,pool,costs,score,suggest,build,draft,targets,passage,config,begin,settle,rewards,swap,relic,upgrade,retry,revive,renew,carryFrom,carryBattle,carryClose,CARRY_GOLD,closeRun,pack,recycle,reserveCopies,LOCAL}
 })

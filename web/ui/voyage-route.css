@@ -1,0 +1,61 @@
+/* The chart uses the four painted sea views and the heroes already in the deck. */
+.chartHero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:end;min-height:clamp(100px,16vh,180px);padding:18px 15px 12px;border:1px solid var(--line);border-radius:15px 15px 4px 4px;background:linear-gradient(180deg,#04152a11,#061222ed)}
+.chartHero .scene{position:absolute;z-index:-2;top:50%;left:0;transform:translateY(-50%);max-height:none;border:none;border-radius:0;box-shadow:none;margin:0}
+.chartHero:after{position:absolute;z-index:-1;content:'';inset:0;background:linear-gradient(150deg,#06192c1a 0%,#07152944 45%,#061022c2),linear-gradient(0deg,#030e22e6,#06102200 85%)}
+.chartHero h2{margin:.2rem 0;text-shadow:0 2px 8px #020716}
+.run:has(.routeFork) .chartHero{min-height:clamp(92px,12vh,148px)}
+.chartHero small{color:#f1f7ff;font-size:.9rem;text-shadow:0 2px 3px #071428}
+.chartTrack{display:flex;align-items:center;justify-content:space-between;gap:3px;border-bottom:1px solid var(--line);margin:0 auto 10px;padding:6px 4px}
+.chartTrack span{flex:1;text-align:center;color:#c1d1e9;font:700 18px Georgia}
+.chartTrack .icon{width:25px;height:25px}
+.chartTrack .passed{opacity:.55}
+.chartTrack .current{color:var(--gold);font-size:23px;text-shadow:0 1px 12px #feb2559c}
+.routeFoe{display:flex;gap:10px;align-items:center;margin:8px 0;min-width:0}
+.routeFoe .art,.choice .relicGlyph,.shipFind .relicGlyph{width:clamp(48px,14vw,78px);aspect-ratio:1;height:auto;flex:none;border-radius:13px;border:1px solid var(--line);background-color:#051427}
+.routeFoe h3,.routeFoe p{margin:.2rem 0}
+.routeFoe p,.routeNote,.shipFind,.routeFork button{font-size:15px;line-height:1.4}
+.routeFork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px;margin:9px 0}
+.routeFork button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;text-align:left;padding:10px;line-height:1.4;font-weight:400;overflow-wrap:anywhere}
+.routeFork b{font:700 17px/1.4 var(--font);color:#ffe29d}
+.routeFork .rivalSelect{flex-direction:row;align-items:center;gap:7px;min-height:54px;padding:5px 8px}
+.routeFork .rivalSelect .art{flex:none;aspect-ratio:1;width:clamp(34px,8vw,48px);border-radius:10px}
+.routeFork .rivalSelect b{font-size:1rem;line-height:1.25}
+.routeFork small,.shipFind small{font-size:14px}
+.routeFork .active b{color:var(--gold)}
+.routeNote{color:#bfe7f2;margin:.45rem 0}
+.routePrompt{margin:.8rem 0 .35rem;color:#fff1cf;font-weight:600;font-size:15px;line-height:1.4}
+.shipFind{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.shipFind h3{margin:0 0 .3rem}
+.relicGlyph{display:grid;place-items:center;flex:none}
+.relicGlyph .icon{width:77%;height:auto;aspect-ratio:1}
+.relicGlyph .icon:not(img){display:block}
+.run .voyageBag{display:flex;align-items:center;gap:8px;text-align:left;padding:.55rem .8rem;min-height:48px;background:#0a273bd1}
+.voyageBag span{flex:1;line-height:1.4}
+.voyageBag small{display:block}
+.run .routeControls{flex-wrap:wrap}
+.routeControls button,.voyageCash button{min-height:48px}
+.run footer button,.draft footer button,.editor footer button{min-height:48px}
+.voyageCash button{flex:1}
+.run .relicArt{max-height:18vh}
+.routeSwap .detail{margin:.25rem 0}
+.routeSwap h3{margin-top:1rem}
+.slots .bare small{display:block;color:#f6daa6;margin-top:3px;font-size:13px}
+.slots .space{align-self:start}
+.arena .brief.routeAlert,.arena .brief.recap.routeAlert{background:#39211bec;color:#ffde9f;border-color:#dc9755;line-height:1.25;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.arena .brief.recap.routeAlert .warningLine{display:block;font-weight:700;font-size:clamp(12px,3.4vw,15px)}
+@media(max-height:540px){
+ .chartHero{min-height:78px;padding:7px 12px}
+ .chartTrack{padding-block:3px;margin-bottom:5px}
+ .arena .brief.recap.routeAlert .warningLine{font-size:12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ main.draft,main.editor{display:grid;grid-template-columns:clamp(150px,32vw,224px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"nav nav" "slots cards" "cta cta"}
+ :is(.draft,.editor) header{grid-area:nav}
+ :is(.draft,.editor) footer{grid-area:cta}
+ :is(.draft,.editor) .slots{grid-area:slots;display:grid;width:100%;height:100%;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;align-content:start;overflow:auto;gap:8px;padding:8px}
+ :is(.draft,.editor) .flow{grid-area:cards}
+}
+@media(min-width:680px){
+ .routeFork button{padding:12px 15px}
+ .routeFoe p,.routeFork button,.routeNote,.routePrompt,.shipFind{font-size:16px}
+}

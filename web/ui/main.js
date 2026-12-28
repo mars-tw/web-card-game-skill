@@ -48,7 +48,7 @@ function face(c,qty='',cls='',mana=c.cost){
 function info(c,mana){
  const sign={taunt:'guard',divineshield:'ward'}
  const terms=(c.keywords||[]).map(k=>(sign[k]?glyph(sign[k]):'')+esc(TideCards.keyword(k,p.language))).join(' · ')
- return '<div class="detail">'+face(c,'','',mana)+'<div><small>'+t(c.rarity)+' · '+t(c.type)+'</small><h2>'+esc(nameOf(c))+'</h2><strong>'+terms+'</strong><p>'+esc(descOf(c))+'</p></div></div>'
+ return '<div class="detail">'+face(c,'','',mana)+'<div><small>'+t(c.rarity)+' · '+t(c.type)+(c.faction==='beacon'?' · '+t('beacon'):'')+'</small><h2>'+esc(nameOf(c))+'</h2><strong>'+terms+'</strong><p>'+esc(descOf(c))+'</p></div></div>'
 }
 const cardBtn=(c,fn,n='',cls='',dis=false)=>btn(face(c,n),fn,'bare '+cls,dis,'data-card="'+c.id+'"')
 const list=(arr,f)=>'<div class="grid">'+arr.map(f).join('')+'</div>'
@@ -83,7 +83,16 @@ function storageFull(){
   if(!unsaved){hide();back();notice(t('saved'))}
  },'gold'),back)
 }
-function go(to){view=to;chosen=null;render()}
+function go(to){
+ // Notices belong to the screen that earned them. Do not cover a fresh hand or collection.
+ if(view!==to){
+  clearTimeout(noticeTimer)
+  const message=document.querySelector('#message')
+  message.classList.remove('show')
+  message.textContent=''
+ }
+ view=to;chosen=null;render()
+}
 let resumedOnline=false
 function home(){
  duel=null;temp={};adFailed=false;go('home')
@@ -97,7 +106,8 @@ function render(keep=false){
  game.className=view
  if(view!=='duel')game.style.removeProperty('--field')
  score.screen(view,p,duel,match)
- game.innerHTML=views[view]()
+ if(view==='duel')BattleRows.paint(views.duel())
+ else game.innerHTML=views[view]()
  if(old&&game.querySelector('.flow'))game.querySelector('.flow').scrollTop=old
  // 同一頁的小更新（開關、挑牌）不算換頁，連續點照樣有效。
  if(!keep)changed()
@@ -105,9 +115,8 @@ function render(keep=false){
 function front(){
  const tab=(key,img,fn)=>btn(icon(img)+'<span>'+t(key)+'</span>',fn,'tab',false,'data-key="'+key+'"')
  return '<div class="sky"></div><div class="topbar">'+btn((wears('portrait')?honour(3):wears('badge')?honour(5):icon('compass'))+esc(C.current().name||t('guest')),()=>go('account'),'profile')+'<div class="purse">'+coins()+tokens()+'</div>'+btn(icon('settings'),()=>go('settings'),'gear',false,'data-key="settings" aria-label="'+t('settings')+'"')+'</div>'+
- '<div class="brand"><h1>'+t('title')+'</h1><div>✦　T I D E R E N D　✦</div></div>'+
- '<div class="calls">'+(p.run?'<small>'+t(p.run.style)+' · '+t('step',p.run.stage)+'</small>':'')+byKey(p.run?'resume':'sail',()=>p.run?journey():course(),'gold heroAction')+
- byKey('trial',trial,'link')+(p.carry?byKey('carry',openCarry,'link carry'):'')+'</div><nav>'+tab('cards','cards',collection)+tab('pack','lantern',()=>go('pack'))+tab('rank','shield',()=>go('rank'))+tab('shop','coin',shop)+'</nav>'
+ '<div class="brand"><h1>'+t('title')+'</h1><div>T I D E R E N D</div></div>'+
+ harborCalls()+'<nav>'+tab('cards','cards',collection)+tab('pack','lantern',()=>go('pack'))+tab('rank','battle',()=>go('rank'))+tab('shop','coin',shop)+'</nav>'
 }
 // 存檔讀不出來時的出口。原檔搬到一旁留著，不會被新的進度蓋掉。
 let brokenSave='',rescued=null
@@ -122,7 +131,7 @@ function replaceBroken(text){
 }
 function adopt(save){
  rescued=localStorage.getItem(G.LOCAL)||''
- fatal=false;p=save;commit();home();offerCarry()
+ fatal=false;p=save;if(!C.sync)G.beaconGift(p);commit();home();offerCarry()
 }
 function lastBackup(){
  try{const save=G.checked(JSON.parse(localStorage.getItem('tide.backup')));return save}catch{return null}
@@ -169,6 +178,7 @@ document.addEventListener('click',e=>{
 function back(){
  if(sheet.open)return dismiss()
  if(view==='duel')return pauseDuel()
+ if(view==='dailyBoard')return go('rank')
  if(view==='run')return home()
  if(view==='rescue')return
  // 安卓在港口按返回鍵，照一般 App 的習慣退到桌面。

@@ -6,7 +6,55 @@
 })(globalThis, function() {
   'use strict';
   const langs = ['zh-Hant','zh-Hans','en','ja','ko'];
+  const factions = {
+    beacon: ["燈海公會","灯海公会","Beacon Guild","灯海ギルド","등불 길드"],
+    wardens: ["白潮守軍","白潮守军","White Tide Guard","白潮守備隊","백조 수비대"],
+    conclave: ["奧術結社","奥术结社","Arcane Conclave","秘術結社","비전 결사단"],
+    wild: ["荒野獸群","荒野兽群","Wild Pack","荒野の群れ","황야 무리"],
+    wintershadow: ["凜冬暗影","凛冬暗影","Winter Shadows","冬の影","겨울 그림자"],
+    neutral: ["潮間中立","潮间中立","Neutral","中立","중립"],
+  };
   const names = {
+    beacon01: ["引航燈","引航灯","Pilot Light","水先の灯","길잡이 등불"],
+    beacon02: ["碎浪砲","碎浪炮","Breaker Cannon","砕波砲","파도 분쇄포"],
+    beacon03: ["避風港","避风港","Safe Harbor","風待ちの港","피난항"],
+    beacon04: ["繫帆索","系帆索","Reefing Line","縮帆の綱","돛줄"],
+    beacon05: ["潮汐圖","潮汐图","Tide Chart","潮汐図","조수표"],
+    beacon06: ["霧鐘","雾钟","Fog Bell","霧の鐘","안개 종"],
+    beacon07: ["螢砂瓶","萤砂瓶","Glow Sand","蛍砂の瓶","빛모래 병"],
+    beacon08: ["追風帆","追风帆","Gale Sail","追い風の帆","순풍의 돛"],
+    beacon09: ["引雷針","引雷针","Lightning Rod","招雷針","벼락침"],
+    beacon10: ["返航笛","返航笛","Homeward Horn","帰港の角笛","귀항 나팔"],
+    beacon11: ["灼浪叉","灼浪叉","Scalding Trident","灼熱の三叉槍","화염 삼지창"],
+    beacon12: ["珊瑚礁","珊瑚礁","Coral Reef","珊瑚礁","산호초"],
+    beacon13: ["裂冰船","裂冰船","Icebreaker","砕氷船","쇄빙선"],
+    beacon14: ["滅燈令","灭灯令","Lights Out","消灯令","소등령"],
+    beacon15: ["寒潮鎖","寒潮锁","Rime Chain","氷潮の鎖","한파의 사슬"],
+    beacon16: ["封港錨","封港锚","Blockade Anchor","封鎖の錨","봉쇄 닻"],
+    beacon17: ["日照鏡","日照镜","Sun Lens","集光鏡","집광경"],
+    beacon18: ["雷雨線","雷雨线","Squall Line","雷雨前線","뇌우 전선"],
+    beacon19: ["焚船火","焚船火","Fireship","火船の炎","화공선"],
+    beacon20: ["深海裂縫","深海裂缝","Abyssal Rift","深海の裂け目","심해 균열"],
+    beacon21: ["白沫盾","白沫盾","Foam Shield","白波の盾","거품 방패"],
+    beacon22: ["浪紋甲","浪纹甲","Waveplate","波紋の鎧","파도 갑옷"],
+    beacon23: ["燈塔誓約","灯塔誓约","Lighthouse Oath","灯台の誓い","등대의 맹세"],
+    beacon24: ["夜航旗","夜航旗","Night Pennant","夜航旗","야간 항해기"],
+    beacon25: ["順流刃","顺流刃","Current Blade","潮流の刃","물살 칼날"],
+    beacon26: ["潮音琴","潮音琴","Tide Harp","潮騒の竪琴","파도 하프"],
+    beacon27: ["琥珀舵","琥珀舵","Amber Helm","琥珀の舵","호박색 키"],
+    beacon28: ["星芒冠","星芒冠","Starcrest","星芒の冠","별빛 왕관"],
+    beacon29: ["潮生泉","潮生泉","Tide Spring","潮の湧き水","물결 샘"],
+    beacon30: ["浮空塢","浮空坞","Sky Dock","浮遊ドック","공중 선착장"],
+    beacon31: ["信風瓶","信风瓶","Trade Wind Flask","貿易風の瓶","무역풍의 병"],
+    beacon32: ["潮眼珠","潮眼珠","Tide Pearl","潮目の真珠","조수 진주"],
+    beacon33: ["沉船密庫","沉船密库","Wreck Vault","沈没船の宝庫","난파선 금고"],
+    beacon34: ["海市蜃樓","海市蜃楼","Mirage Port","蜃気楼の港","신기루 항구"],
+    beacon35: ["暴風眼","暴风眼","Storm Eye","嵐の目","폭풍의 눈"],
+    beacon36: ["月落潮","月落潮","Moonset Tide","月没の潮","월몰의 파도"],
+    beacon37: ["破曉航道","破晓航道","Dawn Passage","暁の航路","새벽 항로"],
+    beacon38: ["千帆歸港","千帆归港","Fleet Homecoming","千帆の帰港","천 척의 귀항"],
+    beacon39: ["萬燈節","万灯节","Lantern Festival","万灯祭","만등제"],
+    beacon40: ["日蝕之門","日蚀之门","Eclipse Gate","日蝕の門","일식의 문"],
     footman: ["見習士兵","见习士兵","Recruit","見習い兵士","견습 병사"],
     archer: ["弓箭手","弓箭手","Archer","弓兵","궁수"],
     wolf: ["迅捷狼","迅捷狼","Swift Wolf","疾駆の狼","날쌘 늑대"],
@@ -127,6 +175,46 @@
     attune: ["調印","调印","Attune","調印","조율"],
   };
   const effects = {
+    beacon01: ["抽 1 張牌。若打出時手上還有燈海公會牌，潮能 +1。","抽 1 张牌。若打出时手上还有灯海公会牌，潮能 +1。","Draw a card. Gain 1 Tide if you hold another Beacon Guild card when you cast this.","カードを1枚引く。発動時に手札に他の灯海ギルドのカードがあれば潮力+1。","카드를 1장 뽑습니다. 시전할 때 손에 다른 등불 길드 카드가 있으면 조력 +1."],
+    beacon02: ["對一名敵方隨從造成 2 點傷害。對敵方英雄造成固定 1 點傷害。","对一名敌方随从造成 2 点伤害。对敌方英雄造成固定 1 点伤害。","Deal 2 damage to an enemy minion. Deal 1 fixed damage to the enemy hero.","敵の従者1体に2ダメージ。敵の英雄に固定1ダメージ。","적 하수인 하나에게 피해를 2 줍니다. 적 영웅에게 고정 피해를 1 줍니다."],
+    beacon03: ["己方英雄恢復 4 點生命。潮能 +1。","己方英雄恢复 4 点生命。潮能 +1。","Restore 4 health to your hero. Gain 1 Tide.","味方の英雄の体力を4回復する。潮力+1。","아군 영웅의 생명력을 4 회복합니다. 조력 +1."],
+    beacon04: ["讓一名友方隨從 +1/+2。若打出時手上還有燈海公會牌，潮能 +1。","使一名友方随从 +1/+2。若打出时手上还有灯海公会牌，潮能 +1。","Give an allied minion +1/+2. Gain 1 Tide if you hold another Beacon Guild card when you cast this.","味方の従者1体に+1/+2。発動時に手札に他の灯海ギルドのカードがあれば潮力+1。","아군 하수인 하나에게 +1/+2를 부여합니다. 시전할 때 손에 다른 등불 길드 카드가 있으면 조력 +1."],
+    beacon05: ["抽 2 張牌。若打出時手上還有燈海公會牌，潮能 +1。","抽 2 张牌。若打出时手上还有灯海公会牌，潮能 +1。","Draw 2 cards. Gain 1 Tide if you hold another Beacon Guild card when you cast this.","カードを2枚引く。発動時に手札に他の灯海ギルドのカードがあれば潮力+1。","카드를 2장 뽑습니다. 시전할 때 손에 다른 등불 길드 카드가 있으면 조력 +1."],
+    beacon06: ["一名敵方隨從下回合無法攻擊。抽 1 張牌。","一名敌方随从下回合无法攻击。抽 1 张牌。","An enemy minion cannot attack on its next turn. Draw a card.","敵の従者1体は次のターンに攻撃できない。カードを1枚引く。","적 하수인 하나가 다음 턴에 공격할 수 없습니다. 카드를 1장 뽑습니다."],
+    beacon07: ["己方英雄恢復 2 點生命。若打出時手上還有燈海公會牌，潮能 +1。","己方英雄恢复 2 点生命。若打出时手上还有灯海公会牌，潮能 +1。","Restore 2 health to your hero. Gain 1 Tide if you hold another Beacon Guild card when you cast this.","味方の英雄の体力を2回復する。発動時に手札に他の灯海ギルドのカードがあれば潮力+1。","아군 영웅의 생명력을 2 회복합니다. 시전할 때 손에 다른 등불 길드 카드가 있으면 조력 +1."],
+    beacon08: ["本回合獲得 2 點法力。潮能 +1。","本回合获得 2 点法力。潮能 +1。","Gain 2 mana this turn. Gain 1 Tide.","このターン、マナを2獲得する。潮力+1。","이번 턴에 마나를 2 얻습니다. 조력 +1."],
+    beacon09: ["對一名敵方隨從造成 3 點傷害。若打出時手上還有燈海公會牌，潮能 +1。","对一名敌方随从造成 3 点伤害。若打出时手上还有灯海公会牌，潮能 +1。","Deal 3 damage to an enemy minion. Gain 1 Tide if you hold another Beacon Guild card when you cast this.","敵の従者1体に3ダメージ。発動時に手札に他の灯海ギルドのカードがあれば潮力+1。","적 하수인 하나에게 피해를 3 줍니다. 시전할 때 손에 다른 등불 길드 카드가 있으면 조력 +1."],
+    beacon10: ["己方英雄恢復 3 點生命。抽 1 張牌。","己方英雄恢复 3 点生命。抽 1 张牌。","Restore 3 health to your hero. Draw a card.","味方の英雄の体力を3回復する。カードを1枚引く。","아군 영웅의 생명력을 3 회복합니다. 카드를 1장 뽑습니다."],
+    beacon11: ["對一名敵方隨從造成 3 點傷害。相鄰的敵方隨從各受 1 點傷害。","对一名敌方随从造成 3 点伤害。相邻的敌方随从各受 1 点伤害。","Deal 3 damage to an enemy minion. Deal 1 damage to each adjacent enemy minion.","敵の従者1体に3ダメージ。その両隣の敵従者にも1ダメージ。","적 하수인 하나에게 피해를 3 줍니다. 대상 양옆의 적 하수인에게도 피해를 1 줍니다."],
+    beacon12: ["對所有敵方隨從造成 1 點傷害。己方英雄恢復 2 點生命。","对所有敌方随从造成 1 点伤害。己方英雄恢复 2 点生命。","Deal 1 damage to all enemy minions. Restore 2 health to your hero.","敵の従者全体に1ダメージ。味方の英雄の体力を2回復する。","모든 적 하수인에게 피해를 1 줍니다. 아군 영웅의 생명력을 2 회복합니다."],
+    beacon13: ["先移除一名敵方隨從的聖盾，再對其造成 3 點傷害。","先移除一名敌方随从的圣盾，再对其造成 3 点伤害。","Remove Divine Shield from an enemy minion, then deal 3 damage to it.","敵の従者1体の聖盾を解除し、3ダメージ。","적 하수인 하나의 신성한 방패를 없앤 뒤 피해를 3 줍니다."],
+    beacon14: ["使一名敵方隨從靜默，移除聖盾和所有能力。抽 1 張牌。","使一名敌方随从静默，移除圣盾和所有能力。抽 1 张牌。","Silence an enemy minion, removing Divine Shield and all abilities. Draw a card.","敵の従者1体を沈黙させ、聖盾とすべての能力を失わせる。カードを1枚引く。","적 하수인 하나를 침묵시켜 신성한 방패와 모든 능력을 없앱니다. 카드를 1장 뽑습니다."],
+    beacon15: ["對一名敵方隨從造成 2 點傷害。該隨從下回合無法攻擊。","对一名敌方随从造成 2 点伤害。该随从下回合无法攻击。","Deal 2 damage to an enemy minion. It cannot attack on its next turn.","敵の従者1体に2ダメージ。その従者は次のターンに攻撃できない。","적 하수인 하나에게 피해를 2 줍니다. 그 하수인은 다음 턴에 공격할 수 없습니다."],
+    beacon16: ["使一名敵方隨從靜默，移除聖盾和所有能力。該隨從下回合無法攻擊。","使一名敌方随从静默，移除圣盾和所有能力。该随从下回合无法攻击。","Silence an enemy minion, removing Divine Shield and all abilities. It cannot attack on its next turn.","敵の従者1体を沈黙させ、聖盾とすべての能力を失わせる。その従者は次のターンに攻撃できない。","적 하수인 하나를 침묵시켜 신성한 방패와 모든 능력을 없앱니다. 그 하수인은 다음 턴에 공격할 수 없습니다."],
+    beacon17: ["對一名敵方隨從造成 4 點傷害。己方英雄恢復 2 點生命。","对一名敌方随从造成 4 点伤害。己方英雄恢复 2 点生命。","Deal 4 damage to an enemy minion. Restore 2 health to your hero.","敵の従者1体に4ダメージ。味方の英雄の体力を2回復する。","적 하수인 하나에게 피해를 4 줍니다. 아군 영웅의 생명력을 2 회복합니다."],
+    beacon18: ["對所有敵方隨從造成 2 點傷害。若打出時手上還有燈海公會牌，潮能 +1。","对所有敌方随从造成 2 点伤害。若打出时手上还有灯海公会牌，潮能 +1。","Deal 2 damage to all enemy minions. Gain 1 Tide if you hold another Beacon Guild card when you cast this.","敵の従者全体に2ダメージ。発動時に手札に他の灯海ギルドのカードがあれば潮力+1。","모든 적 하수인에게 피해를 2 줍니다. 시전할 때 손에 다른 등불 길드 카드가 있으면 조력 +1."],
+    beacon19: ["對所有敵方隨從造成 2 點傷害。對敵方英雄造成固定 2 點傷害。","对所有敌方随从造成 2 点伤害。对敌方英雄造成固定 2 点伤害。","Deal 2 damage to all enemy minions. Deal 2 fixed damage to the enemy hero.","敵の従者全体に2ダメージ。敵の英雄に固定2ダメージ。","모든 적 하수인에게 피해를 2 줍니다. 적 영웅에게 고정 피해를 2 줍니다."],
+    beacon20: ["將一名敵方隨從變成 1/1 綿羊。抽 1 張牌。","将一名敌方随从变成 1/1 绵羊。抽 1 张牌。","Transform an enemy minion into a 1/1 Sheep. Draw a card.","敵の従者1体を1/1の羊に変える。カードを1枚引く。","적 하수인 하나를 1/1 양으로 변이시킵니다. 카드를 1장 뽑습니다."],
+    beacon21: ["讓一名友方隨從獲得聖盾。己方英雄恢復 2 點生命。","使一名友方随从获得圣盾。己方英雄恢复 2 点生命。","Give an allied minion Divine Shield. Restore 2 health to your hero.","味方の従者1体に聖盾を付与する。味方の英雄の体力を2回復する。","아군 하수인 하나에게 신성한 방패를 부여합니다. 아군 영웅의 생명력을 2 회복합니다."],
+    beacon22: ["讓一名友方隨從 +0/+3，並獲得嘲諷。","使一名友方随从 +0/+3，并获得嘲讽。","Give an allied minion +0/+3 and Taunt.","味方の従者1体に+0/+3と挑発を付与する。","아군 하수인 하나에게 +0/+3 및 도발 능력을 부여합니다."],
+    beacon23: ["讓一名友方隨從 +1/+1，並獲得聖盾。","使一名友方随从 +1/+1，并获得圣盾。","Give an allied minion +1/+1 and Divine Shield.","味方の従者1体に+1/+1と聖盾を付与する。","아군 하수인 하나에게 +1/+1 및 신성한 방패 능력을 부여합니다."],
+    beacon24: ["所有友方隨從 +1/+0。若打出時手上還有燈海公會牌，潮能 +1。","所有友方随从 +1/+0。若打出时手上还有灯海公会牌，潮能 +1。","Give all allied minions +1/+0. Gain 1 Tide if you hold another Beacon Guild card when you cast this.","味方の従者全体に+1/+0。発動時に手札に他の灯海ギルドのカードがあれば潮力+1。","모든 아군 하수인에게 +1/+0를 부여합니다. 시전할 때 손에 다른 등불 길드 카드가 있으면 조력 +1."],
+    beacon25: ["讓一名友方隨從 +2/+0，並獲得裂甲。","使一名友方随从 +2/+0，并获得裂甲。","Give an allied minion +2/+0 and Sunder.","味方の従者1体に+2/+0と破甲を付与する。","아군 하수인 하나에게 +2/+0 및 방패 파괴 능력을 부여합니다."],
+    beacon26: ["讓一名友方隨從 +1/+2，並獲得法強。","使一名友方随从 +1/+2，并获得法强。","Give an allied minion +1/+2 and Spell Power.","味方の従者1体に+1/+2と呪文威力を付与する。","아군 하수인 하나에게 +1/+2 및 주문 위력 능력을 부여합니다."],
+    beacon27: ["讓一名友方隨從 +1/+1。抽 1 張牌。","使一名友方随从 +1/+1。抽 1 张牌。","Give an allied minion +1/+1. Draw a card.","味方の従者1体に+1/+1。カードを1枚引く。","아군 하수인 하나에게 +1/+1를 부여합니다. 카드를 1장 뽑습니다."],
+    beacon28: ["讓一名友方隨從 +2/+2，並獲得吸血。","使一名友方随从 +2/+2，并获得吸血。","Give an allied minion +2/+2 and Lifesteal.","味方の従者1体に+2/+2と吸血を付与する。","아군 하수인 하나에게 +2/+2 및 흡혈 능력을 부여합니다."],
+    beacon29: ["己方英雄恢復 4 點生命。所有友方隨從 +0/+1。","己方英雄恢复 4 点生命。所有友方随从 +0/+1。","Restore 4 health to your hero. Give all allied minions +0/+1.","味方の英雄の体力を4回復する。味方の従者全体に+0/+1。","아군 영웅의 생명력을 4 회복합니다. 모든 아군 하수인에게 +0/+1을 부여합니다."],
+    beacon30: ["召喚一名 2/2 骷髏。潮能 +1。","召唤一名 2/2 骷髅。潮能 +1。","Summon a 2/2 Skeleton. Gain 1 Tide.","2/2のスケルトンを1体召喚する。潮力+1。","2/2 해골을 하나 소환합니다. 조력 +1."],
+    beacon31: ["抽 1 張牌。本回合下一張法術費用減 1。","抽 1 张牌。本回合下一张法术费用减 1。","Draw a card. Your next spell this turn costs 1 less.","カードを1枚引く。このターン、次の呪文のコストを1減らす。","카드를 1장 뽑습니다. 이번 턴에 다음 주문의 비용이 1 감소합니다."],
+    beacon32: ["潮能 +2。己方英雄恢復 1 點生命。","潮能 +2。己方英雄恢复 1 点生命。","Gain 2 Tide. Restore 1 health to your hero.","潮力+2。味方の英雄の体力を1回復する。","조력 +2. 아군 영웅의 생명력을 1 회복합니다."],
+    beacon33: ["抽 3 張牌。本回合下一張法術費用減 2。","抽 3 张牌。本回合下一张法术费用减 2。","Draw 3 cards. Your next spell this turn costs 2 less.","カードを3枚引く。このターン、次の呪文のコストを2減らす。","카드를 3장 뽑습니다. 이번 턴에 다음 주문의 비용이 2 감소합니다."],
+    beacon34: ["將一名敵方隨從變成 1/1 綿羊。己方英雄恢復 4 點生命。","将一名敌方随从变成 1/1 绵羊。己方英雄恢复 4 点生命。","Transform an enemy minion into a 1/1 Sheep. Restore 4 health to your hero.","敵の従者1体を1/1の羊に変える。味方の英雄の体力を4回復する。","적 하수인 하나를 1/1 양으로 변이시킵니다. 아군 영웅의 생명력을 4 회복합니다."],
+    beacon35: ["對所有敵方隨從造成 2 點傷害。受這道法術波及的隨從下回合無法攻擊。","对所有敌方随从造成 2 点伤害。受这道法术波及的随从下回合无法攻击。","Deal 2 damage to all enemy minions. Those minions cannot attack on their next turn.","敵の従者全体に2ダメージ。対象の従者は次のターンに攻撃できない。","모든 적 하수인에게 피해를 2 줍니다. 대상이 된 적 하수인은 다음 턴에 공격할 수 없습니다."],
+    beacon36: ["對敵方英雄造成固定 3 點傷害。己方英雄恢復 3 點生命。","对敌方英雄造成固定 3 点伤害。己方英雄恢复 3 点生命。","Deal 3 fixed damage to the enemy hero. Restore 3 health to your hero.","敵の英雄に固定3ダメージ。味方の英雄の体力を3回復する。","적 영웅에게 고정 피해를 3 줍니다. 아군 영웅의 생명력을 3 회복합니다."],
+    beacon37: ["所有友方隨從獲得聖盾。抽 1 張牌。","所有友方随从获得圣盾。抽 1 张牌。","Give all allied minions Divine Shield. Draw a card.","味方の従者全体に聖盾を付与する。カードを1枚引く。","모든 아군 하수인에게 신성한 방패를 부여합니다. 카드를 1장 뽑습니다."],
+    beacon38: ["召喚兩名 1/1 灰鈴侍從。所有友方隨從 +1/+1。","召唤两名 1/1 灰铃侍从。所有友方随从 +1/+1。","Summon two 1/1 Ashenbell Attendants. Give all allied minions +1/+1.","1/1の灰鈴の従者を2体召喚する。味方の従者全体に+1/+1。","1/1 잿빛 방울 시종을 둘 소환합니다. 모든 아군 하수인에게 +1/+1을 부여합니다."],
+    beacon39: ["潮能 +2。己方英雄恢復 5 點生命。抽 2 張牌。","潮能 +2。己方英雄恢复 5 点生命。抽 2 张牌。","Gain 2 Tide. Restore 5 health to your hero. Draw 2 cards.","潮力+2。味方の英雄の体力を5回復する。カードを2枚引く。","조력 +2. 아군 영웅의 생명력을 5 회복합니다. 카드를 2장 뽑습니다."],
+    beacon40: ["召喚一隻 5/1 浴火鳳凰。對敵方英雄造成固定 3 點傷害。","召唤一只 5/1 浴火凤凰。对敌方英雄造成固定 3 点伤害。","Summon a 5/1 Reborn Phoenix. Deal 3 fixed damage to the enemy hero.","5/1の蘇る不死鳥を1体召喚する。敵の英雄に固定3ダメージ。","5/1 되살아난 불사조를 하나 소환합니다. 적 영웅에게 고정 피해를 3 줍니다."],
     taunt: ["敵方須優先攻擊有嘲諷的隨從。","敌方须优先攻击有嘲讽的随从。","Enemies must attack minions with Taunt first.","敵は挑発を持つ従者を優先して攻撃する。","적은 도발 하수인을 먼저 공격해야 합니다."],
     charge: ["登場當回合即可攻擊。","登场当回合即可攻击。","Can attack on the turn it enters play.","場に出たターンから攻撃できる。","낸 턴에 바로 공격할 수 있습니다."],
     divineshield: ["抵擋下一次傷害。","抵挡下一次伤害。","Blocks the next instance of damage.","次に受けるダメージを無効化する。","다음에 받는 피해를 막습니다."],
@@ -183,6 +271,9 @@
     return get(names,id,lang) || get(names,'token',lang);
   }
   function keyword(id,lang) { return get(labels,id,lang); }
+  function faction(card,lang) {
+    return get(factions,typeof card==='string' ? card : card?.faction,lang);
+  }
 
   // Read actual keywords and status, so changes on the board take effect
   // without rewriting any saved IDs or falling back to the printed card.
@@ -222,5 +313,5 @@
     if (!card.form && card.upgrade) parts.push(say(card.upgrade));
     return parts.filter(Boolean).join(' ');
   }
-  return Object.freeze({name,desc,keyword});
+  return Object.freeze({name,desc,keyword,faction});
 });

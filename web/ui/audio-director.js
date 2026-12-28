@@ -132,7 +132,7 @@ const AudioDirector=(()=>{
    this.loops[bus]={n,g,m,name,t0:start}
    n.onended=()=>{if(this.loops[bus]?.n===n)delete this.loops[bus]}
   }
-  play(name,delay=0,peak){
+  play(name,delay=0,peak,mix){
    const e=this.set?.sfx[name],c=this.ctx
    if(!e||!this.sprite||this.muted||!this.levels.sfx||c.state!=='running')return
    const t=c.currentTime+delay
@@ -147,18 +147,27 @@ const AudioDirector=(()=>{
    if(evict){evict.n.stop();this.live.splice(this.live.indexOf(evict),1)}
    const n=c.createBufferSource(),g=c.createGain(),voice={name,n}
    n.buffer=this.sprite
-   n.playbackRate.value=1+(Math.random()*2-1)*e.pitch
-   g.gain.value=dB(-Math.random()*e.gain)
+   n.playbackRate.value=(mix?.rate??1)*(1+(Math.random()*2-1)*e.pitch)
+   g.gain.value=dB((mix?.gain??0)-Math.random()*e.gain)
    n.connect(g).connect(this.bus[name.startsWith('ui_')?'ui':'sfx'])
    n.onended=()=>{const j=this.live.indexOf(voice);if(j>=0)this.live.splice(j,1)}
    const [begin,seconds]=e.web[i]
    const skip=peak==null||!e.hit_at?0:Math.max(0,e.hit_at[i]-peak*n.playbackRate.value)
-   n.start(t,begin+skip,seconds+.03-skip)
+   const length=Math.min(seconds+.03-skip,(mix?.limit??Infinity)*n.playbackRate.value)
+   const span=length/n.playbackRate.value
+   if(mix){
+    const volume=g.gain.value
+    g.gain.setValueAtTime(0,t)
+    g.gain.linearRampToValueAtTime(volume,t+.006)
+    g.gain.setValueAtTime(volume,t+span*.58)
+    g.gain.linearRampToValueAtTime(0,t+span)
+   }
+   n.start(t,begin+skip,length)
    this.live.push(voice)
    if(e.duck&&this.levels.music){
     const duck=this.duckGain.gain
     duck.cancelScheduledValues(t);duck.setTargetAtTime(dB(-e.duck),t,.03)
-    duck.setTargetAtTime(1,t+.08+seconds*.6,.35)
+    duck.setTargetAtTime(1,t+.08+span*.6,.35)
    }
   }
  }

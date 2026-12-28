@@ -3,7 +3,20 @@
 const score=(()=>{
  let sound,scene='',route='',coins,tokens
  try{sound=new AudioDirector('assets/audio/tide')}catch{}
- const play=(name,delay=0,peak)=>sound?.play(name,delay,peak)
+ const play=(name,delay=0,peak,mix)=>sound?.play(name,delay,peak,mix)
+ // 用音庫原音的起音、速度、尾韻配出三種出場聲。由同一個音效軌處理靜音、中斷與限幅。
+ const flourish={
+  rare:{clip:'reveal_rare',rate:1.23,gain:-5,limit:.54},
+  epic:{clip:'relic',rate:.86,gain:-4,limit:.76},
+  legendary:{clip:'reveal_hero',rate:.94,gain:-3,limit:1.26}
+ }
+ function appear(rarity,duration){
+  const mix=flourish[rarity]
+  if(mix)play(mix.clip,0,duration*.00037,duration<150?{...mix,limit:.24}:mix)
+ }
+ function chain(n){
+  play('card_flip',.05,null,{rate:1+Math.min(n,6)*.075,gain:-3,limit:.115})
+ }
  const spell={
   firebolt:'fire',emberVolley:'fire',flameBurst:'fire',meteor:'fire',
   frost:'frost',iceNeedle:'frost',mirrorRime:'frost',lightning:'thunder',thunderClap:'thunder',
@@ -53,10 +66,6 @@ const score=(()=>{
   if(a.type==='play'){
    play('card_play')
    if(events.some(e=>e.type==='spellCast'))play(spell[card?.id]||'spell_cast',.045)
-   else{
-    play('summon',.12)
-    if(card?.rarity==='legendary')play('reveal_hero',.2)
-   }
   }
   if(a.type==='mulligan'){play('card_return');play('card_draw',.14)}
   if(a.type==='tide')play(a.mode==='flood'?'tide_flood':'tide_ebb',0,lead/1000)
@@ -65,7 +74,7 @@ const score=(()=>{
    if(!state.over)play(side==='player'?'turn_foe':'turn_mine',.08)
   }
  }
- function land({events,action}){
+ function land({events}){
   const has=type=>events.some(e=>e.type===type)
   // 同一擊只播一次命中、一次破盾或倒下，群攻不疊五份。
   const damage=Math.max(0,...events.filter(e=>e.type==='damage').map(e=>e.amount))
@@ -75,7 +84,7 @@ const score=(()=>{
   else if(!has('spellCast')&&has('shieldGain'))play('shield_up')
   if(has('shieldBreak'))play('shield_break')
   else if(has('dying'))play('death',.15)
-  if(action.type!=='play'&&has('minionSummoned'))play('summon',.12)
+  if(has('minionSummoned'))play('summon')
   let draws=0
   for(const e of events){
    if(e.type==='draw')play('card_draw',.11*draws++)
@@ -92,7 +101,7 @@ const score=(()=>{
   if(rarity==='legendary')play('reveal_hero',.08)
   else if(rarity==='epic'||rarity==='rare')play('reveal_rare',.08)
  }
- return {cue,button,screen,action,land,reveal,levels,
+ return {cue,button,screen,action,land,reveal,levels,appear,chain,
   volume(music,sfx=music){sound?.volume(clamp(music),clamp(sfx))},
   unlock(){sound?.unlock()},
   active(on){if(on)sound?.adEnd();else sound?.adBegin()},

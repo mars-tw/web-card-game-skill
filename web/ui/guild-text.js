@@ -1,0 +1,26 @@
+'use strict'
+Object.assign(window.TideLocale,{
+ changedTo:['變為','变为','to','から','에서'],
+ beacon:['燈海公會','灯海公会','Beacon Guild','灯海ギルド','등불 길드'],
+ guildIntro:['引航燈、碎浪砲、避風港和繫帆索已入手。開卡包還能找到其他公會法術。','引航灯、碎浪炮、避风港和系帆索已入手。开卡包还能找到其他公会法术。','Four guild spells are yours. Find more in packs.','ギルドの呪文を4枚入手。残りはパックで集めよう。','길드 주문 4장을 받았어요. 나머지는 팩에서 찾아보세요.'],
+ deckMix:['隨從 {0}　法術 {1}　低費牌 {2}','随从 {0}　法术 {1}　低费牌 {2}','{0} units · {1} spells · {2} cost 0–2','従者 {0}・呪文 {1}・低コスト {2}','하수인 {0} · 주문 {1} · 저비용 {2}'],
+ oneTap:['選流派，一鍵組牌','选流派，一键组牌','Build by style','戦術で自動編成','전략별 자동 구성'],
+ sailNext:['潮能用得漂亮！下一戰，換你從手牌派隨從上場。','潮能用得漂亮！下一战，换你从手牌派随从上场。','Nice tidebreak! Next, play a unit from your hand.','潮力の使い方は完璧！次は手札から従者を出そう。','파도를 잘 썼어요! 다음에는 손에서 하수인을 내세요.'],
+ learnPlay:['先把亮著的牌拖上場。隨從通常下回合才能攻擊。','先把亮着的牌拖上场。随从通常下回合才能攻击。','Drag a lit card into play. Most units attack next turn.','光るカードを場にドラッグ。従者の攻撃は基本的に次のターンから。','빛나는 카드를 끌어 내세요. 보통 다음 턴부터 공격해요.'],
+ learnDraw:['費用不夠？按「重抽起手」，找一張 1 費牌。','费用不够？按「重抽起手」，找一张 1 费牌。','Too expensive? Mulligan for a 1-cost card.','コストが高すぎる？手札を引き直して1コストを探そう。','비용이 부족하면 첫 손패를 바꿔 비용 1 카드를 찾아보세요.'],
+ learnChoose:['挑一張想試的牌，換掉一張基礎卡。前四張是核心卡，會一直跟著你。','挑一张想试的牌，换掉一张基础卡。前四张是核心卡，会一直跟着你。','Swap a base card to try a new one. Your four core cards stay with you.','基本カードを1枚替えてみよう。先頭のコア4枚は残るよ。','기본 카드 한 장을 교체해 보세요. 앞쪽 핵심 4장은 유지돼요.'],
+ learnSwap:['先看對手再留牌。怕快攻就留嘲諷，怕法術就先除掉法師。','先看对手再留牌。怕快攻就留嘲讽，怕法术就先除掉法师。','Keep a taunt against rush decks. Against spells, take down casters first.','速攻には挑発を残そう。呪文相手なら魔術師を先に倒そう。','속공에는 도발을 남기고 주문 덱에는 마법사를 먼저 쓰러뜨리세요.'],
+ learnRelic:['下一戰前，挑件能補牌組弱點的遺物。法術太貴，就找能省費用的。','下一战前，挑件能补牌组弱点的遗物。法术太贵，就找能省费用的。','Choose a relic to shore up your deck. Costly spells? Look for discounts.','弱点を補う秘宝を選ぼう。重い呪文にはコスト軽減が有効。','약점을 보완할 유물을 찾으세요. 주문이 비싸면 비용을 줄여 보세요.'],
+ learnBuild:['用隨從守住前排，法術留給關鍵目標。打完這場，試著組自己的 20 張牌。','用随从守住前排，法术留给关键目标。打完这场，试着组自己的 20 张牌。','Hold the front with units. Save spells for key threats. Try building a 20-card deck.','従者で前線を守り、呪文は切り札に。20枚のデッキを組んでみよう。','하수인으로 버티고 주문은 아껴 두세요. 20장 덱을 만들어 보세요.'],
+ learnSave:['選流派，先看看這 20 張。儲存後可用於單人挑戰，這趟冒險的牌不會變。','选流派，先看看这 20 张。保存后可用于单人挑战，这趟冒险的牌不会变。','Pick a style and inspect the deck. Saving updates your solo deck only.','戦術を選び、20枚を確認しよう。保存で変わるのはソロ用デッキだけ。','전략을 고르고 20장을 살펴보세요. 저장하면 개인 도전 덱만 바뀌어요.'],
+ learnLight:['只有 {0} 張 2 費以下的牌，補張低費牌比較不會卡手。','只有 {0} 张 2 费以下的牌，补张低费牌比较不会卡手。','Only {0} cards cost 2 or less. Pick a cheap card for an easier start.','2コスト以下は{0}枚。軽いカードを増やして序盤を安定させよう。','비용 2 이하가 {0}장이에요. 가벼운 카드로 초반을 대비하세요.'],
+ learnHeavy:['已有 {0} 張 2 費以下的牌。可以留個位置給後期的大招。','已有 {0} 张 2 费以下的牌。可以留个位置给后期的大招。','You have {0} cards at cost 2 or less. Make room for a finisher.','2コスト以下は{0}枚。終盤の切り札も入れておこう。','비용 2 이하가 {0}장이에요. 마무리 카드도 챙겨 보세요.'],
+ learnForge:['想早點抽到哪張核心卡？選它放進起手，或替它降費。','想早点抽到哪张核心卡？选它放进起手，或替它降费。','Pick a core card for your opening hand or reduce its cost.','コアを1枚選び、初手に入れるかコストを下げよう。','핵심 한 장을 골라 첫 손패에 넣거나 비용을 줄이세요.'],
+ buildNow:['試組 20 張牌','试组 20 张牌','Build a deck','20枚を組む','20장 덱 만들기'],
+ tideDaily:['每日挑戰','每日挑战','Daily duel','日替わり戦','일일 도전'],
+ dailyRule:['用今天借來的 20 張牌擊敗{0}。午夜換題，當天首勝拿 35 金幣。','用今天借来的 20 张牌击败{0}。午夜换题，当天首胜拿 35 金币。','Beat {0} with today’s loan deck. Win 35 gold once before midnight.','今日の貸出デッキで{0}を倒そう。深夜0時までに初勝利で金貨35枚。','오늘의 대여 덱으로 {0} 상대에게 이기세요. 자정 전 첫 승리로 35골드를 받아요.'],
+ dailyPaid:['今天已領 35 金幣','今天已领 35 金币','35 gold claimed today','本日分の金貨35枚を獲得済み','오늘 35골드 받음'],
+ dailyOver:['這題已結束，回去挑戰今天的對手。','这题已结束，回去挑战今天的对手。','This duel expired. Try today’s opponent.','日付が変わったよ。今日の相手に挑もう。','지난 도전이에요. 오늘의 상대에게 도전하세요.'],
+ dailyGo:['接受挑戰','接受挑战','Take the challenge','挑戦する','도전 시작'],
+ quickHelp:['開啟後，點手牌或目標就出手。一般對戰拖到亮處，放手就出招。提示、重抽和點按潮術都會先確認。試航、解謎和排名場保留確認。','开启后，点手牌或目标就出手。一般对战拖到亮处，松手就出招。提示、重抽和点按潮术都会先确认。试航、解谜和排名场保留确认。','Tap to play or target. Drag to a lit zone to play on release. Hints, mulligans, tapped tide skills, trials, puzzles and ranked actions still ask first.','タップで即決。通常戦は光る場所にドラッグして離すと実行。ヒント、引き直し、タップでの潮術、練習航海、パズル、ランク戦は確認あり。','탭으로 바로 실행합니다. 일반전은 빛나는 곳에 끌어 놓으세요. 힌트, 교체, 탭으로 쓰는 파도 기술, 연습, 퍼즐과 순위전은 확인을 거칩니다.']
+})

@@ -202,7 +202,60 @@
     Object.freeze({ id: "weekly_spell_12", type: "playSpell", title: "本週打出 12 張法術", target: 12, reward: 100 }),
   ]);
 
+  // 每個公會法術綁定獨立的效果代碼。存檔只帶代碼，傷害及目標限制以這裡為準。
+  const BEACON_SPELLS = {
+    beacon01: {draw:1, relay:true},
+    beacon02: {hit:2, hero:1},
+    beacon03: {heal:4, tide:1},
+    beacon04: {buff:[1, 2], relay:true},
+    beacon05: {draw:2, relay:true},
+    beacon06: {freeze:true, draw:1},
+    beacon07: {heal:2, relay:true},
+    beacon08: {mana:2, tide:1},
+    beacon09: {hit:3, relay:true},
+    beacon10: {heal:3, draw:1},
+    beacon11: {hit:3, splash:1},
+    beacon12: {aoe:1, heal:2},
+    beacon13: {pierce:true, hit:3},
+    beacon14: {silence:true, draw:1},
+    beacon15: {hit:2, freeze:true},
+    beacon16: {silence:true, freeze:true},
+    beacon17: {hit:4, heal:2},
+    beacon18: {aoe:2, relay:true},
+    beacon19: {aoe:2, hero:2},
+    beacon20: {sheep:true, draw:1},
+    beacon21: {shield:true, heal:2},
+    beacon22: {buff:[0, 3], trait:"taunt"},
+    beacon23: {buff:[1, 1], shield:true},
+    beacon24: {fleet:[1, 0], relay:true},
+    beacon25: {buff:[2, 0], trait:"sunder"},
+    beacon26: {buff:[1, 2], trait:"spellpower"},
+    beacon27: {buff:[1, 1], draw:1},
+    beacon28: {buff:[2, 2], trait:"lifesteal"},
+    beacon29: {heal:4, fleet:[0, 1]},
+    beacon30: {crew:"skeleton", tide:1},
+    beacon31: {draw:1, discount:1},
+    beacon32: {tide:2, heal:1},
+    beacon33: {draw:3, discount:2},
+    beacon34: {sheep:true, heal:4},
+    beacon35: {aoe:2, freezeAll:true},
+    beacon36: {hero:3, heal:3},
+    beacon37: {shieldAll:true, draw:1},
+    beacon38: {crew:"attendant", fleet:[1, 1]},
+    beacon39: {tide:2, heal:5, draw:2},
+    beacon40: {crew:"reborn", hero:3},
+  };
+  for (const spec of Object.values(BEACON_SPELLS)) {
+    spec.needsTarget = spec.buff || spec.shield ? "friendlyMinion" :
+      spec.hit || spec.silence || spec.freeze || spec.sheep ? "enemyMinion" : null;
+    if (spec.buff) Object.freeze(spec.buff);
+    if (spec.fleet) Object.freeze(spec.fleet);
+    Object.freeze(spec);
+  }
+  Object.freeze(BEACON_SPELLS);
+
   const SPELL_EFFECTS = Object.freeze({
+    ...BEACON_SPELLS,
     damage2: Object.freeze({ needsTarget: "enemyMinion" }),
     damage3: Object.freeze({ needsTarget: "enemyMinion" }),
     damage5: Object.freeze({ needsTarget: "enemyMinion" }),
@@ -826,7 +879,6 @@
     minion.attack = 1;
     minion.health = 1;
     minion.maxHealth = 1;
-    minion.emoji = "🐑";
     minion.image = null;
     minion.keywords = [];
     minion.shield = false;
@@ -867,7 +919,7 @@
     return true;
   }
 
-  function makeToken(name, attack, health, emoji, form) {
+  function makeToken(name, attack, health, form) {
     return {
       id: "token",
       form,
@@ -878,11 +930,21 @@
       attack,
       health,
       maxHealth: health,
-      emoji,
       image: null,
       keywords: [],
       foil: false,
     };
+  }
+
+  // 法術與亡語使用相同的召喚物和出場上限，保留各自的觸發來源。
+  function summonCrew(side, form, rng, events, reason) {
+    if (form === "attendant") {
+      for (let i = 0; i < 2; i++) summonCard(side, makeToken("灰鈴侍從", 1, 1, form), rng, events, reason);
+    } else if (form === "skeleton") {
+      summonCard(side, makeToken("骷髏", 2, 2, form), rng, events, reason);
+    } else if (form === "reborn") {
+      summonCard(side, makeToken("浴火鳳凰", 5, 1, form), rng, events, reason);
+    }
   }
 
   function mirrorRime(target, side, events) {
@@ -984,12 +1046,11 @@
       }
       for (const minion of targets) buffAttackOnly(minion, 1, side, events, "buffAdjacent1");
     } else if (trigger === "summonSkeleton") {
-      summonCard(side, makeToken("骷髏", 2, 2, "☠️", "skeleton"), rng, events, "deathrattle");
+      summonCrew(side, "skeleton", rng, events, "deathrattle");
     } else if (trigger === "rebirth") {
-      summonCard(side, makeToken("浴火鳳凰", 5, 1, "🔥", "reborn"), rng, events, "deathrattle");
+      summonCrew(side, "reborn", rng, events, "deathrattle");
     } else if (trigger === "summonTwo1_1") {
-      summonCard(side, makeToken("灰鈴侍從", 1, 1, "🕯️", "attendant"), rng, events, "deathrattle");
-      summonCard(side, makeToken("灰鈴侍從", 1, 1, "🕯️", "attendant"), rng, events, "deathrattle");
+      summonCrew(side, "attendant", rng, events, "deathrattle");
     } else if (trigger === "drawCard1") {
       drawCardInternal(side, rng, events);
     } else if (trigger === "silenceIfDamaged") {
@@ -1221,12 +1282,111 @@
     if (events) events.push({ type: "spellDiscountExpired", side: side.side, amount });
   }
 
+  // 在抽牌前判斷接力。出牌建議在移除手牌前計算，所以也要排除自己。
+  function beaconTide(spec, side, card) {
+    if (!spec.relay) return spec.tide || 0;
+    return side.hand.some(other => other.uid !== card?.uid && other.faction === "beacon") ? 1 : 0;
+  }
+
+  function castBeacon(state, side, foe, spec, target, card, rng, events) {
+    const tide = beaconTide(spec, side, card);
+    const power = spellPower(side);
+    const freeze = minion => {
+      if (minion.health <= 0) return;
+      minion.cantAttackTurns = Math.max(1, minion.cantAttackTurns || 0);
+      events.push({ type:"chillbind", side:side.side, sourceUid:card?.uid, targetUid:minion.uid, turns:1 });
+    };
+    if (spec.silence) silenceMinion(target, events);
+    if (spec.sheep) polymorph(target, events);
+    if (spec.pierce && target.shield) {
+      target.shield = false;
+      events.push({ type:"shieldBreak", uid:target.uid });
+      events.push({ type:"sunder", side:side.side, sourceUid:card?.uid, targetUid:target.uid });
+    }
+    // 先鎖定相鄰位置，結束後再清場。亡語補上的隨從不會替前一批挨打。
+    if (spec.hit) {
+      const pos = foe.field.indexOf(target);
+      applyDamageToMinion(state, target, spec.hit + power, null, events);
+      if (spec.splash) {
+        for (const m of [foe.field[pos-1],foe.field[pos+1]]) {
+          if (m) applyDamageToMinion(state, m, spec.splash + power, null, events);
+        }
+      }
+    }
+    if (spec.freeze) freeze(target);
+    if (spec.aoe) {
+      for (const m of foe.field) {
+        applyDamageToMinion(state, m, spec.aoe + power, null, events);
+        if (spec.freezeAll) freeze(m);
+      }
+    }
+    if (spec.hit || spec.aoe) cleanupBoth(state, rng, events);
+    if (spec.buff) buffMinion(target, ...spec.buff, side, events);
+    if (spec.shield) addShield(target, events);
+    if (spec.trait && !hasKeyword(target, spec.trait)) {
+      target.keywords = [...(target.keywords || []), spec.trait];
+      events.push({ type:"grantKeyword", side:side.side, uid:target.uid, keyword:spec.trait });
+    }
+    if (spec.crew) summonCrew(side, spec.crew, rng, events, "spell");
+    if (spec.fleet) for (const m of side.field) buffMinion(m, ...spec.fleet, side, events);
+    if (spec.shieldAll) for (const m of side.field) addShield(m, events);
+    if (spec.hero) {
+      foe.hp -= spec.hero;
+      events.push({ type:"heroDamage", attackerSide:side.side, defenderSide:foe.side, amount:spec.hero });
+    }
+    if (spec.heal) healHero(side, spec.heal, events);
+    if (spec.mana) {
+      side.mana += spec.mana;
+      events.push({ type:"manaGain", side:side.side, amount:spec.mana });
+    }
+    if (tide) gainTide(side, tide, "beacon", events);
+    for (let i = 0; i < (spec.draw || 0); i++) drawCardInternal(side, rng, events);
+    if (spec.discount) {
+      side.nextSpellDiscount = spec.discount;
+      events.push({ type:"nextSpellDiscount", side:side.side, amount:spec.discount });
+    }
+  }
+
+  // 讓「提示」與自動對戰根據有效目標、聖盾、空位與剩餘手牌估值。
+  function beaconScore(side, foe, card, ally, target) {
+    const spec = BEACON_SPELLS[card.effect];
+    if (!spec) return -1;
+    if (spec.hero >= foe.hp) return 8000;
+    let score = (spec.hero || 0) * 13;
+    const power = spellPower(side);
+    const hitScore = (m,n) => !m ? 0 : m.shield && !spec.pierce ? 13 :
+      15 + Math.min(m.health, n + power) * 4 + (m.health <= n + power ? 22 + m.attack * 3 : 0);
+    if (target) {
+      if (spec.hit) score += 22 + hitScore(target,spec.hit);
+      if (spec.splash) {
+        const pos = foe.field.indexOf(target);
+        score += hitScore(foe.field[pos-1],spec.splash) + hitScore(foe.field[pos+1],spec.splash);
+      }
+      if (spec.sheep) score += (target.health + target.attack - 2) * 6 + (target.shield ? 22 : 0);
+      if (spec.silence && (target.shield || target.keywords.length)) score += 36 + target.attack * 4;
+      if (spec.freeze && !target.cantAttackTurns) score += target.attack * 9;
+    }
+    if (spec.aoe) for (const m of foe.field) score += hitScore(m,spec.aoe) + (spec.freezeAll ? m.attack * 4 : 0);
+    if (ally && spec.buff) score += 48 + ally.attack * 2 + (ally.canAttack ? spec.buff[0] * 16 : 0);
+    if (ally && spec.shield && !ally.shield) score += 36 + ally.attack * 3;
+    if (spec.fleet) score += side.field.length * 18;
+    if (spec.shieldAll) score += side.field.filter(m=>!m.shield).length * 25;
+    if (spec.crew && side.field.length < MAX_FIELD) score += 60;
+    if (spec.heal) score += Math.min(spec.heal, side.maxHp-side.hp) * (side.hp < 10 ? 20 : 9);
+    if (spec.draw) score += Math.min(spec.draw, HAND_LIMIT-side.hand.length+1, side.deck.length) * 25;
+    if (spec.mana && side.hand.some(c=>c.cost>side.mana && c.cost<=side.mana+spec.mana-card.cost)) score += 95;
+    score += Math.min(TIDE_MAX-tideOf(side), beaconTide(spec,side,card)) * 16;
+    return score > 0 ? score : -2;
+  }
+
   function applySpellEffect(state, sideKey, effect, target, rng, events, card) {
     const side = getSide(state, sideKey);
     const foe = getOpponent(state, sideKey);
     const sp = spellPower(side);
     const eventStart = events.length;
-    if (effect === "damage2") {
+    if (Object.prototype.hasOwnProperty.call(BEACON_SPELLS, effect)) {
+      castBeacon(state, side, foe, BEACON_SPELLS[effect], target, card, rng, events);
+    } else if (effect === "damage2") {
       applyTargetedDamage(state, sideKey, effect, target, card, rng, events);
     } else if (effect === "damage3") {
       applyTargetedDamage(state, sideKey, effect, target, card, rng, events);
@@ -1688,6 +1848,7 @@
     CHRONICLE_CHAPTERS,
     CARD_TYPE,
     SPELL_EFFECTS,
+    beaconScore,
     migrateStats,
     migrateDda,
     ddaProfile,

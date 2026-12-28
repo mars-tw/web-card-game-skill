@@ -7,11 +7,17 @@ try{
   if(Object.keys(data).length)keep('tide.legacy',JSON.stringify(data))
  }
  p=G.checked(G.read())
+ if(!C.sync)G.beaconGift(p)
  if(!original&&!p.touched)p.language=deviceLanguage()
- try{match=JSON.parse(localStorage.getItem('tide.match')||'null')}catch{localStorage.removeItem('tide.match')}
- if(match&&!B.supports(match.battle?.rulesVersion)){match=null;localStorage.removeItem('tide.match')}
- // 最後一擊的動畫演到一半就被關掉，成績也要記到。
- if(match?.battle.over)recordMatch()
+ let challengeLost=false
+ try{
+  match=G.restoreMatch(JSON.parse(localStorage.getItem('tide.match')||'null'),B)
+  // 最後一擊的動畫演到一半就被關掉，成績也要記到。
+  if(match?.battle.over)recordMatch()
+ }catch{
+  // Keep the original checkpoint until the player starts another challenge.
+  match=null;challengeLost=true
+ }
  const renewed=G.renew(p,B)
  if(p.run?.battle&&p.run.phase==='battle'&&p.run.battle.over)G.settle(p)
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&option.motion===undefined)option.motion=true
@@ -19,6 +25,7 @@ try{
  score.volume(levels.music,levels.sfx)
  commit();render()
  if(renewed)notice(t('renewed'))
+ else if(challengeLost)notice(t('challengeLost'))
  offerCarry()
  if(unsaved)storageFull()
  if(N.available()&&C.current().id)C.wallet().then(w=>{wallet=w}).catch(()=>{})

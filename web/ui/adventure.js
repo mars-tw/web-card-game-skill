@@ -4,7 +4,7 @@ function course(){
  go('course')
 }
 function launchRun(){
- G.draft(p,temp.core,temp.style,temp.region,temp.challenge);commit();journey()
+ G.draft(p,temp.core,temp.style,temp.region,temp.challenge,!C.sync);commit();journey()
 }
 function journey(){
  if(G.renew(p,B)){commit();notice(t('renewed'))}
@@ -45,12 +45,12 @@ function pick(c){
 }
 function draftScreen(edit){
  const d=edit?temp.deck:temp.core,n=edit?20:4
- const slots=Array.from({length:n},(_,i)=>d[i]?cardBtn(G.byId[d[i]],()=>{d.splice(i,1);render(true)},'−'):'<div class="space">＋</div>').join('')
- const next=()=>{G.own(p,d,n);if(edit){p.deck=d.slice();p.touched=true;commit();collection()}else{temp.style=G.suggest(d);go('styles')}}
+ const slots=Array.from({length:n},(_,i)=>d[i]?btn(face(G.byId[d[i]])+'<small>'+t('v_remove')+'</small>',()=>{d.splice(i,1);render(true)},'bare',false,'data-card="'+d[i]+'"'):'<div class="space">'+(i+1)+'</div>').join('')
+ const next=()=>{G.own(p,d,n);if(edit){p.deck=d.slice();p.deckStyle=temp.plan||G.suggest(d);p.touched=true;commit();collection()}else{temp.style=temp.plan||G.suggest(d);go('styles')}}
  return nav(edit?'edit':'draft',edit?collection:()=>go('course'),d.length+' / '+n)+
   '<div class="slots '+(edit?'strip':'')+'">'+slots+'</div>'+
   '<section class="flow"><div class="split">'+byKey('clear',()=>{d.splice(0);render()},'link')+'<small>'+t(edit?'deck':'core')+'</small>'+
-  byKey('suggest',()=>{d.splice(0,20,...(edit?G.fresh().deck:G.fresh().core));render()},'link')+'</div>'+
+  '</div>'+voyageCoach(null,'draft')+voyageSuggest(edit,d)+
   '<p>'+t(edit?'draftHint':'draftHelp')+'</p>'+list(ownedCards(),c=>cardBtn(c,()=>pick(c),'×'+G.count(p,c.id),d.includes(c.id)?'selected':''))+'</section>'+
   '<footer>'+byKey(edit?'save':'style',next,'gold',d.length!==n)+'</footer>'
 }
@@ -65,6 +65,57 @@ function stylesView(){
  }).join('')+byKey('checkDeck',()=>showDeck(deck),'wide')+'<p>'+t('automatic')+'</p>'+
  btn('<b>'+t('challenge')+'　'+t(temp.challenge?'on':'off')+'</b>　'+t('challengeDesc'),()=>{temp.challenge=!temp.challenge;render(true)},'wide '+(temp.challenge?'active':'')),byKey('go',launchRun,'gold'),()=>go('draft'))
 }
+function relicGlyph(id){
+ const type=['flint','quill','amber','bell','net','lantern'].includes(id)?'lantern':
+  ['ivory','horn','cask','barnacle','sealskin','drum'].includes(id)?'shield':
+  ['feather','sextant','veil','buoy','lens','atlas'].includes(id)?'cards':
+  ['harpoon','mortar','oar','reef','keel'].includes(id)?'battle':
+  ['whale','cog','trident','anvil'].includes(id)?'wave':id==='coffer'?'coin':'compass'
+ return '<span class="relicGlyph">'+(id==='shell'?honour(2,'icon'):icon(type))+'</span>'
+}
+function voyageGear(ids,s){
+ if(!ids.length)return ''
+ const used=id=>s&&(s.voyage.used.includes(id)||id==='shell'&&s.shellUsed||id==='lantern'&&s.lanternUsed||
+  ['compass','flint','sextant','barnacle'].includes(id))
+ return ids.map(id=>'<div class="shipFind">'+relicGlyph(id)+'<div><h3>'+t(id)+(used(id)?' · '+t('v_used'):'')+'</h3>'+t(id+'Desc')+'</div></div>').join('')+
+  '<p class="routeNote">'+t('v_terms')+'</p>'
+}
+function voyageIntel(s){
+ if(!s.voyage)return ''
+ const v=s.voyage
+ return '<h3>'+t(s.enemyId)+'</h3><p>'+t('v_next')+' '+t('v_'+s.enemyId)+'</p>'+
+  (v.last?'<p class="routeNote">'+t('v_fired',v.last)+'</p>':'')+
+  (v.path?'<h3>'+t('v_'+v.path)+'</h3><p>'+t('v_'+v.path+'Desc')+'</p>':'')+voyageGear(s.relics,s)
+}
+function voyageWarning(s){
+ return s.turn==='player'&&TideVoyage.danger(s)?t('v_warn_'+s.enemyId):''
+}
+function voyagePanel(s,title){
+ const warning=voyageWarning(s)
+ if(!warning)return TurnReview.panel(title)
+ // Preserve TurnReview's original button and callback, so a warning never hides the log.
+ const template=document.createElement('template')
+ template.innerHTML=TurnReview.panel(t('v_next')+' '+t('v_'+s.enemyId))
+ const b=template.content.firstElementChild
+ b.classList.add('routeAlert')
+ const recap=b.classList.contains('recap')
+ b.innerHTML='<span class="warningLine">'+esc(warning)+'</span>'+(recap?'<small>'+esc(t('rivalTurn'))+'</small>':'')
+ b.setAttribute('aria-label',warning+(recap?' · '+t('reviewMoves'):''))
+ return b.outerHTML
+}
+function voyageFork(r){
+ const paths=TideVoyage.paths(r.stage)
+ if(!paths.length)return ''
+ const treasure=TideVoyage.finds(r,r.stage)[0]
+ const controls=paths.map(id=>{
+  const risk=TideVoyage.bounty(id),on=id===(r.passage||paths[0])
+  return btn('<b>'+t('v_'+id)+'</b>'+t('v_'+id+'Desc')+
+    (risk?'<small>'+t('v_chest')+' · '+t(treasure)+' +'+coins(risk)+'</small>':''),
+    ()=>{G.passage(r,id);commit();render(true)},on?'active':'',false,'data-passage="'+id+'" aria-pressed="'+on+'"')
+ }).join('')
+ return '<p class="routePrompt">'+t('v_tide'+r.stage)+'</p><div class="routeFork">'+controls+'</div>'+
+  (TideVoyage.bounty(r.passage)?'<p class="routeNote">'+t(treasure)+' · '+t(treasure+'Desc')+'</p>':'')
+}
 function drawRoute(r){
  const ocean=r.region==='sea', names=ocean?'sea':'step'
  const route=ocean?['op_scarra','op_magister_vey','op_ser_halden','op_isold','op_moen']:Object.keys(B.opponents)
@@ -73,13 +124,21 @@ function drawRoute(r){
  const i=track.indexOf(r.stage)
  const title=t(names+r.stage)
  const alt=ocean?'op_scarra':'op_magister_vey'
- let body=tile(ocean?2:3)+'<div class="track">'+track.map((v,j)=>'<span class="'+(j===i?'current':j<i?'passed':'')+'">'+(typeof v==='string'?icon(v==='relic'?'compass':'lantern'):v)+'</span>').join('')+'</div>'+
- '<div class="split"><small>'+t(ocean?'sea':'bay')+' · '+t(r.style)+(r.challenge?' · '+t('challenge'):'')+'</small>'+(r.relic?'<small>'+t(r.relic)+'</small>':'')+'</div><h2>'+title+'</h2>'
- if(r.stage===2)body+='<p>'+t('routeHint')+'</p>'
- body+=(r.stage===2?[route[1],alt]:[op]).map(id=>btn(art(G.byId[B.opponents[id].hero])+'<div><h3>'+t(id)+'</h3><span>'+t('tip_'+id)+'</span></div>',()=>{if(r.stage===2){r.enemy=id;commit();render(true)}},'choice '+(id===op?'active':''))).join('')
+ let body='<div class="chartHero">'+tile(ocean?2:3)+'<small>'+t(ocean?'sea':'bay')+' · '+t(r.style)+(r.challenge?' · '+t('challenge'):'')+'</small>'+
+  '<h2>'+t('step',r.stage)+' · '+title+'</h2></div><div class="chartTrack">'+track.map((v,j)=>'<span class="'+(j===i?'current':j<i?'passed':'')+'">'+(typeof v==='string'?icon(v==='relic'?'compass':'lantern'):v)+'</span>').join('')+'</div>'+
+  voyageCoach(r,'map')
+ if(r.stage===2)body+='<p class="routePrompt">'+t('routeHint')+'</p><div class="routeFork">'+
+  [route[1],alt].map(id=>btn(art(G.byId[B.opponents[id].hero])+'<b>'+t(id)+'</b>',()=>{r.enemy=id;commit();render(true)},
+   'rivalSelect '+(id===op?'active':''),false,'data-foe="'+id+'" aria-pressed="'+(id===op)+'"')).join('')+'</div>'
+ const tactic=r.voyage?t('v_next')+' '+t('v_'+op):t('tip_'+op)
+ body+='<div class="routeFoe">'+(r.stage===2?'':art(G.byId[B.opponents[op].hero]))+'<div>'+(r.stage===2?'':'<h3>'+t(op)+'</h3>')+'<p>'+tactic+'</p></div></div>'
+ if(r.voyage)body+=voyageFork(r)
+ const bag=[r.relic,...(r.voyage?r.treasures:[])].filter(Boolean)
+ if(bag.length)body+=btn(icon('compass')+'<span><small>'+t('v_bag')+'</small>'+bag.map(id=>t(id)).join(' · ')+'</span>',
+   ()=>pop(t('v_bag'),voyageGear(bag),byKey('close',hide)),'wide voyageBag')
  const adView=C.sync?null:p.adView
  if(adView?.tideBlessing===true)body+='<p>'+glyph('life')+'　'+t('blessingReady')+'</p>'
- return page('map',body+row(byKey('checkDeck',()=>showDeck(r.deck),'link'),byKey('abandon',abandon,'link')),byKey('fight',()=>{G.begin(r,B,adView);commit();journey()},'gold'))
+ return page('map',body+'<div class="row routeControls">'+byKey('checkDeck',()=>showDeck(r.deck),'link')+byKey('abandon',abandon,'link')+'</div>',byKey('fight',()=>{G.begin(r,B,adView);commit();journey()},'gold'))
 }
 function abandon(){
  ask(t('abandon'),t('keep'),()=>{G.closeRun(p);commit();home()})
@@ -89,32 +148,46 @@ function victory(r){
  warm(...r.choices.map(id=>'cards/'+id+'.webp'))
  return page(fin?'complete':'win','<div class="winart"></div>'+Banter.quote(q.enemy,true,q.turns+q.hp,'after')+'<div class="stars" role="img" aria-label="'+q.stars+' / 3">'+[1,2,3].map(i=>glyph(i<=q.stars?'star':'star-off')).join('')+'</div><h2>'+t('step',q.stage)+' · '+t(q.enemy)+'</h2>'+
  line(hearts(q.hp)+'　 ·　'+t('turn')+' '+q.turns,'+'+coins(q.coins))+
- line(t('map')+'　'+r.stage+' / 5','+'+coins(r.results.reduce((a,b)=>a+b.coins,0)))+
+ (q.extraGold?'<small>'+t('v_bonus',q.extraGold)+'</small>':'')+
+ line(t('map')+'　'+r.stage+' / 5',t('voyageTotal')+' '+coins(r.results.reduce((a,b)=>a+b.coins,0)))+
+ (q.treasure?'<p class="routePrompt">'+t('v_loot')+'</p>'+voyageGear([q.treasure]):'')+voyageCoach(r,'victory')+
  (fin?line(t('prize'),'× 1'):'<p>'+t('healed')+'</p>'),
  byKey(fin?'prize':'swap',()=>{if(fin){G.closeRun(p);commit();go('pack')}else{G.rewards(r);commit();journey()}},'gold'))
+}
+function revivalPreview(s){
+ return '<br><strong>'+t('v_afterRevive',Math.ceil(s.player.maxHp/2),s.player.maxHp,s.player.hand.length,s.player.field.length)+'</strong>'
+}
+function retryWithCard(r){
+ const take=(id,j)=>pop(t('v_reserve'),info(G.byId[id])+'<p>'+t('openingDesc')+'</p>',
+  byKey('back',()=>retryWithCard(r))+byKey('retry',()=>{G.retry(r,B,j);commit();journey()},'gold'))
+ pop(t('v_reserve'),'<p>'+t('v_retryHelp')+'</p>'+list(r.deck,(id,j)=>cardBtn(G.byId[id],()=>take(id,j),j<4?t('core'):'')),byKey('cancel',hide))
 }
 function defeat(r){
  const revive=r.retryUsed&&!r.reviveUsed
  return page('lose','<div class="defeatArt">'+art(G.byId[B.opponents[r.battle.enemyId].hero])+'</div>'+Banter.quote(r.battle.enemyId,false,r.battle.turnCount+r.battle.enemy.hp,'under')+'<h2>'+t(r.battle.enemyId)+' · '+hearts(r.battle.enemy.hp)+'</h2><p>'+t('keep')+'</p>'+
- (!r.retryUsed?byKey('retry',()=>{G.retry(r,B);commit();journey()},'gold wide'):revive?'<p>'+t('revival')+'</p>'+adButton('revive')+
- btn(t('revive')+' · '+tokens(1),()=>buy('revive'),'wide',!p.tokens)+
- (!canWatch()?btn(t('revive')+' · '+coins(100),()=>ask(t('revive'),coins(100)+'　'+t('revival'),()=>{G.revive(p,B,'gold');commit();journey()}),'wide',p.coins<100):''):''),
+ '<p class="routeNote">'+t('tip_'+r.battle.enemyId)+'</p>'+
+ (!r.retryUsed?byKey('retry',()=>{G.retry(r,B);commit();journey()},'gold wide')+
+ (r.voyage?byKey('v_reserve',()=>retryWithCard(r),'wide'):''):revive?'<p>'+t('revival')+revivalPreview(r.battle)+'</p><div class="row voyageCash">'+
+ btn(t('revive')+' · '+tokens(1),()=>buy('revive'),'',!p.tokens)+
+ btn(t('revive')+' · '+coins(100),()=>ask(t('revive'),coins(100)+'　'+t('revival')+revivalPreview(r.battle),()=>{G.revive(p,B,'gold');commit();journey()}),'',p.coins<100,'data-gold-revive')+'</div>'+adButton('revive'):''),
  byKey('abandon',abandon))
 }
 function swapScreen(r){
  const reward=temp.reward
- const body='<p>'+t(reward?'swapOut':'swapDesc')+'</p><div class="offers">'+list(r.choices,id=>cardBtn(G.byId[id],()=>pop(t('swap'),info(G.byId[id]),byKey('pick',()=>{temp.reward=id;render()},'gold')),'',id===reward?'active':''))+'</div>'+
- (!reward?'<div class="offernotes">'+r.choices.map(id=>'<section><h3>'+esc(nameOf(G.byId[id]))+'</h3>'+esc(descOf(G.byId[id]))+'</section>').join('')+'</div>':list(r.deck,(id,j)=>cardBtn(G.byId[id],()=>ask(t('replacement'),info(G.byId[id])+'↓'+info(G.byId[reward]),()=>{G.swap(r,reward,j);commit();journey()}),j<4?t('core'):'','',!G.targets(r.deck,reward).includes(j))))
+ const replace=(id,j)=>pop(t('replacement'),'<div class="routeSwap"><h3>'+t('v_remove')+'</h3>'+info(G.byId[id])+'<h3>'+t('v_in')+'</h3>'+info(G.byId[reward])+'</div>',
+  byKey('cancel',hide)+byKey('ok',()=>{G.swap(r,reward,j);commit();journey()},'gold'))
+ const body=(!reward?voyageCoach(r,'swap'):'')+'<p>'+t(reward?'swapOut':'swapDesc')+'</p><div class="offers">'+list(r.choices,id=>cardBtn(G.byId[id],()=>pop(t('swap'),info(G.byId[id]),byKey('pick',()=>{temp.reward=id;render()},'gold')),'',id===reward?'active':''))+'</div>'+
+ (!reward?'<div class="offernotes">'+r.choices.map(id=>'<section><h3>'+esc(nameOf(G.byId[id]))+'</h3>'+esc(descOf(G.byId[id]))+'</section>').join('')+'</div>':list(r.deck,(id,j)=>cardBtn(G.byId[id],()=>replace(id,j),j<4?t('core'):'','',!G.targets(r.deck,reward).includes(j))))
  return page('swap',body,row(byKey('checkDeck',()=>showDeck(r.deck)),byKey('skip',()=>ask(t('skip'),t('swapSkip'),()=>{G.swap(r,null);commit();journey()}))))
 }
 function eventsView(r){
  const relic=r.phase==='relic'
- const content=relic?['compass','shell','lantern'].map(id=>btn((id==='shell'?honour(2,'icon'):icon(id))+'<div><h3>'+t(id)+'</h3>'+t(id+'Desc')+'</div>',()=>ask(t(id),t(id+'Desc'),()=>{G.relic(r,id);score.cue('relic');commit();journey()}),'choice',false,'data-relic="'+id+'"')).join(''):
+ const content=relic?TideVoyage.offerings(r).map(id=>btn(relicGlyph(id)+'<div><h3>'+t(id)+'</h3>'+t(id+'Desc')+'</div>',()=>ask(t(id),t(id+'Desc')+'<br>'+t('v_terms'),()=>{G.relic(r,id);score.cue('relic');commit();journey()}),'choice',false,'data-relic="'+id+'"')).join(''):
  list(r.core,(id,i)=>cardBtn(G.byId[id],()=>{
   const take=k=>{G.upgrade(r,i,k);commit();score.cue('forge');journey()}
   pop(t('forge'),info(G.byId[id])+'<p>'+t('openingDesc')+'</p>',byKey('cost',()=>take('cost'),'',G.byId[id].cost<2)+byKey('opening',()=>take('opening'),'gold'))
  },t('core')))
- return page(r.phase,tile(relic?0:1)+'<p>'+t(relic?'relicText':'forgeDesc')+'</p>'+content,byKey('checkDeck',()=>showDeck(r.deck)))
+ return page(r.phase,tile(relic?0:1,'scene relicArt')+voyageCoach(r,r.phase)+'<p>'+t(relic?'v_shrine':'forgeDesc')+'</p>'+content,byKey('checkDeck',()=>showDeck(r.deck)))
 }
 Object.assign(views,{
  course:()=>page('course','<p>'+t('length')+'</p>'+['home','sea'].map((id,i)=>{

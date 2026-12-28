@@ -13,7 +13,7 @@ function showCard(c){
 }
 // 分解一張卡或切換清單會重畫，搜尋的字要留著。
 const sifted=c=>!(nameOf(c)+' '+descOf(c)).toLowerCase().includes((temp.query||'').trim().toLowerCase())
-views.cards=()=>page('cards','<div class="split">'+row(byKey('owned',()=>{temp.all=false;render()},temp.all?'':'active'),byKey('all',()=>{temp.all=true;render()},temp.all?'active':''))+'<b>'+G.total(p)+' / '+G.pool.length+'</b></div><input type="search" id="filter" placeholder="'+t('filter')+'" value="'+esc(temp.query)+'">'+list(temp.all?G.pool:ownedCards(),c=>cardBtn(c,()=>showCard(c),'×'+G.count(p,c.id),(G.count(p,c.id)?'':'locked')+(sifted(c)?' sifted':''))),byKey('edit',()=>{temp.deck=p.deck.slice();go('editor')},'gold'))
+views.cards=()=>page('cards',guildCollection()+'<input type="search" id="filter" placeholder="'+t('filter')+'" value="'+esc(temp.query)+'">'+list(temp.shelf==='beacon'?guildCards():temp.all?G.pool:ownedCards(),c=>cardBtn(c,()=>showCard(c),'×'+G.count(p,c.id),(G.count(p,c.id)?'':'locked')+(sifted(c)?' sifted':''))),byKey('edit',()=>{temp={deck:p.deck.slice()};go('editor')},'gold'))
 game.addEventListener('input',e=>{
  const f=e.target
  if(f.id==='filter'){temp.query=f.value;game.querySelectorAll('[data-card]').forEach(el=>el.classList.toggle('sifted',sifted(G.byId[el.dataset.card])))}
@@ -52,7 +52,7 @@ views.settings=()=>{
  const check=k=>btn(t(k)+'　'+t(option[k]?'on':'off'),()=>{option[k]=!option[k];saveOpt();render(true)},'wide')
  const links=row(byKey('support',()=>{location.href='support.html?lang='+p.language}),byKey('privacy',()=>{location.href='privacy.html?lang='+p.language}))
  const consent=N.available()?btn(t('privacy')+' · '+t('settings'),async()=>{if(!await N.privacy())notice(t('adChoiceNone'))},'wide'):''
- return page('settings','<h2>'+t('language')+'</h2><div class="row wrap">'+langs.map((s,i)=>btn(s,()=>{p.language=locales[i];commit();render(true)},p.language===locales[i]?'active':'',false,'lang="'+locales[i]+'"')).join('')+'</div>'+slider('music','vol')+slider('sfx','sfxVol')+check('motion')+check('fast')+btn(t('banter')+'　'+t(Banter.on()?'on':'off'),()=>{option.banter=!Banter.on();saveOpt();render(true)},'wide',false,'data-key="banter"')+byKey('account',()=>go('account'),'wide')+links+consent)
+ return page('settings','<h2>'+t('language')+'</h2><div class="row wrap">'+langs.map((s,i)=>btn(s,()=>{p.language=locales[i];commit();render(true)},p.language===locales[i]?'active':'',false,'lang="'+locales[i]+'"')).join('')+'</div>'+slider('music','vol')+slider('sfx','sfxVol')+check('motion')+check('fast')+btn(t('quickTap')+'　'+t(option.quickTap?'on':'off'),()=>{option.quickTap=!option.quickTap;saveOpt();render(true)},'wide',false,'data-key="quickTap" aria-pressed="'+!!option.quickTap+'"')+'<p class="quickHelp">'+t('quickHelp')+'</p>'+btn(t('banter')+'　'+t(Banter.on()?'on':'off'),()=>{option.banter=!Banter.on();saveOpt();render(true)},'wide',false,'data-key="banter"')+byKey('account',()=>go('account'),'wide')+links+consent)
 }
 function summaryOf(o,updated){
  if(!o)return t('empty')
@@ -75,6 +75,8 @@ function transfer(text){
  next.unlocked=p.unlocked.slice()
  next.freeUsed=p.freeUsed
  next.language=p.language
+ if(p.daily&&!(next.daily?.day>p.daily.day))next.daily={...p.daily}
+ G.beaconGift(next)
  next.proofs=[]
  G.checked(next)
  ask(t('restore'),summaryOf(next)+'<br>'+t('replace'),()=>{
@@ -135,7 +137,7 @@ function adButton(){
 function buy(item){
  const cost=G.costs[item],title=item==='gold'?coins(50):t(item==='back'?'cb':item)
  if(!cost||p.tokens<cost)return notice(t('insufficient'))
- ask(t('exchange'),title+' · '+tokens(cost),()=>{
+ ask(t('exchange'),title+' · '+tokens(cost)+(item==='revive'?revivalPreview(p.run.battle):''),()=>{
   if(p.tokens<cost)throw Error('INSUFFICIENT')
   if(item==='revive')G.revive(p,B,'token')
   else if(item==='gold')p.coins+=50

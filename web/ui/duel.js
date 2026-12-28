@@ -11,31 +11,38 @@ function trial(){
  go('duel')
  pop(t('trial'),'<p>'+t('trialDesc')+'</p>',byKey('skip',home)+byKey('next',hide,'gold'))
 }
+const duelIntel=s=>typeof voyageIntel==='function'?voyageIntel(s):''
 function pauseDuel(){
  const s=duel
- pop(t(s.mode),'<p>'+t(s.puzzle==='trial'?'trialDesc':s.puzzle||s.style+'Desc')+'</p>'+line(t('tide'),s.player.tide+'/6')+'<p>'+t('floodDesc')+'</p><p>'+t('ebbDesc')+'</p>',
+ pop(t(s.mode),'<p>'+t(s.puzzle==='trial'?'trialDesc':s.puzzle||s.style+'Desc')+'</p>'+duelIntel(s)+line(t('tide'),s.player.tide+'/6')+'<p>'+t('floodDesc')+'</p><p>'+t('ebbDesc')+'</p>',
  byKey('next',hide,'gold')+byKey(s.mode==='trial'?'home':'leave',home))
 }
 function meter(v){return '<div class="meter" aria-label="'+t('tide')+' '+v+'/6">'+[1,2,3,4,5,6].map(i=>'<i class="'+(i<=v?'lit':'')+'"></i>').join('')+'</div>'}
 function inspectAction(a){
  const s=duel
  const c=cardIn(s,a.uid),d=cardIn(s,a.target)
- let subtitle=a.mode?t(a.mode+'Desc'):d?'<b>→ '+esc(nameOf(d))+'</b>':a.target==='hero'?'→ '+t(s.enemyId):''
+ const subtitle=a.mode?t(a.mode+'Desc'):d?'<b>'+esc(nameOf(d))+'</b>':a.target==='hero'?t(s.enemyId):''
  let preview=''
  if(a.type!=='end'&&a.type!=='mulligan'&&!ranked(s)){
- const f=B.preview(s,a)?.state
- if(f)preview='<div class="split"><span>'+t('me')+' '+hearts(s.player.hp+' → '+f.player.hp)+'</span><span>'+t('enemy')+' '+hearts(s.enemy.hp+' → '+f.enemy.hp)+'</span></div>'+line(t('tide'),s.player.tide+' → '+f.player.tide)
+ const projected=B.preview(s,a)
+ if(projected)preview=TurnReview.exchange(s,a,projected)
  }
- pop(labelFor(a),(c?infoIn(s,c):'')+'<p>'+subtitle+'</p>'+preview,byKey('cancel',()=>{chosen=null;render()})+byKey('ok',()=>takeTurn(a),'gold'))
+ pop(labelFor(a),(c?infoIn(s,c):'')+(subtitle?'<p>'+subtitle+'</p>':'')+preview,byKey('cancel',()=>{chosen=null;render()})+byKey('ok',()=>takeTurn(a),'gold'))
+}
+// 點按由設定決定是否先預覽，拖曳另走 CombatInput，提示永遠要確認。
+function tapAction(a){
+ const direct=option.quickTap&&duel.mode!=='trial'&&!ranked(duel)&&!duel.puzzle&&
+  (a.type==='attack'||a.type==='play')
+ return direct?takeTurn(a):inspectAction(a)
 }
 function selectUnit(c){
  const moves=B.actions(duel)
  const a=chosen&&moves.find(a=>a.uid===chosen&&a.target===c.uid)
- if(a)return inspectAction(a)
+ if(a)return tapAction(a)
  const possible=moves.filter(a=>a.uid===c.uid)
  if(!possible.length)return pop(t('more'),infoIn(duel,c),byKey('close',hide))
- if(!possible[0].target)return inspectAction(possible[0])
- if(chosen===c.uid&&possible.some(a=>!a.target))return inspectAction(possible.find(a=>!a.target))
+ if(!possible[0].target)return tapAction(possible[0])
+ if(chosen===c.uid&&possible.some(a=>!a.target))return tapAction(possible.find(a=>!a.target))
  chosen=chosen===c.uid?null:c.uid;render()
 }
 const Pose=CardPosePlayer,poseCache=new Map()
@@ -92,26 +99,26 @@ function land(f,atk){
  game.dataset.landed=String(Number(game.dataset.landed||0)+1)
 }
 async function animateTurn(frames){
- const time=Pose.tempo(option)
+ const base=Pose.tempo({fast:option.fast,motion:TideFX.still()})
  let previous
  for(const f of frames){
   const a=f.action,atk=a.type==='attack'?a.uid:f.side==='enemy'&&a.type!=='end'?'enemy':null
   const to=a.target==='hero'?(f.side==='player'?'enemy':'player'):a.target
   // spellCast 不保留牌名。上一幀手牌可以還原對手剛打出的法術。
   const played=a.type==='play'&&(previous?.[f.side].hand.find(c=>c.uid===a.uid)||G.byId[seat(a.uid)?.dataset.card])
+  const before=previous
   previous=f.state
-  if(f.side==='enemy'&&played)notice(t('enemy')+' · '+nameOf(played))
-  if(a.type==='tide')game.classList.add('surge')
-  score.action(f,played,atk||to?time.anticipation:0)
+  const time=TideFX.timing(f,played,base)
+  score.action(f,played,time.anticipation)
   if(f.side==='enemy'&&a.type!=='end')Rival.react('angry')
-  TideFX.cast(f,played)
+  TideFX.cast(f,played,time)
   // 攻守標記不靠動態，低動態模式也看得出誰打誰。
   if(atk)seat(atk)?.classList.add('striker')
   if(to)seat(to)?.classList.add('struck')
   if(a.type==='end'){land(f,null);await wait(option.fast?24:90)}
   else{
-   if(to)TideFX.strike(atk||a.uid,to,time.anticipation||time.impact/2)
-   await Pose.attack({show:phase=>atk&&showPose(atk,phase),impact:()=>land(f,atk),wait,time:atk?time:{...time,anticipation:to?time.anticipation:0,recovery:0}})
+   if(to&&a.type==='attack')TideFX.strike(atk||a.uid,to,time.anticipation||time.impact/2)
+   await Pose.attack({show:phase=>atk&&showPose(atk,phase),impact:()=>land(f,atk),wait,time})
   }
   const deaths=f.events.filter(e=>e.type==='dying').map(e=>e.uid).filter(seat)
   if(deaths.length||f.state.over&&f.state.enemy.hp<=0){
@@ -119,8 +126,9 @@ async function animateTurn(frames){
    if(f.state.over&&f.state.enemy.hp<=0)showPose('enemy','death')
    await wait(time.death)
   }
-  actions=[];game.innerHTML=battlefield(f.state);game.classList.remove('surge');Banter.watch(f.state)
-  const hold=TideFX.arrive(f)
+  TurnReview.record(f,before,played)
+  actions=[];BattleRows.paint(battlefield(f.state));Banter.watch(f.state)
+  const hold=TideFX.arrive(f,played)
   if(hold)await wait(hold)
  }
 }
@@ -129,6 +137,7 @@ async function takeTurn(a){
  hide();chosen=null
  const res=B.step(s,a,true)
  if(!res.ok)throw Error('BAD_MOVE')
+ if(a.type==='end')TurnReview.begin(s)
  if(s===p.carry?.battle)commit()
  else if(s.mode==='adventure'){p.updated=Date.now();commit()}
  else if(s.mode!=='trial')saveMatch()
@@ -146,7 +155,7 @@ async function takeTurn(a){
  }
  if(s.mode==='trial'){
   if(s.win){p.trial=true;commit()}
-  pop(t(s.win?'win':'lose'),'<p>'+t('trialDesc')+'</p>',byKey('home',home)+byKey(s.win?'sail':'retry',s.win?()=>p.run?journey():course():trial,'gold'),home)
+  pop(t(s.win?'win':'lose'),'<p>'+t(s.win?'sailNext':'trialDesc')+'</p>',byKey('home',home)+byKey(s.win?(p.run?'resume':'sail'):'retry',s.win?()=>startVoyage():trial,'gold'),home)
   return
  }
  return finishMatch()
@@ -163,38 +172,24 @@ function battlefield(s){
  ()=>selectUnit(c),'unit '+(guards(c)?'guards ':'')+(target(c.uid)?'aim':chosen===c.uid?'select':playable(c.uid)?'ready':''),false,uidAttr(c))
  const hand=s.player.hand.map(c=>btn(face(c,'','',B.cost(s,c)),()=>selectUnit(c),'bare '+(chosen===c.uid?'select':playable(c.uid)?'ready':''),false,uidAttr(c))).join('')
  const enemyCard=G.byId[B.opponents[s.enemyId].hero]
- const faceEnemy=btn(Rival.portrait(enemyCard.id,Rival.mood(s))+'<div><b>'+t(s.enemyId)+'</b><strong class="vital">'+hearts(s.enemy.hp+'/'+s.enemy.maxHp)+'</strong></div>',()=>target('hero')?inspectAction(target('hero')):pop(t(s.enemyId),'<p>'+t('tip_'+s.enemyId)+'</p>',byKey('close',hide)),'heroEnemy '+(target('hero')?'aim':''),false,'data-unit="enemy" data-card="'+enemyCard.id+'" data-pose="'+enemyCard.id+'"')
+ const faceEnemy=btn(Rival.portrait(enemyCard.id,Rival.mood(s))+'<div><b>'+t(s.enemyId)+'</b><strong class="vital">'+hearts(s.enemy.hp+'/'+s.enemy.maxHp)+'</strong></div>',()=>target('hero')?tapAction(target('hero')):pop(t(s.enemyId),'<p>'+t('tip_'+s.enemyId)+'</p>'+duelIntel(s),byKey('close',hide)),'heroEnemy '+(target('hero')?'aim':''),false,'data-unit="enemy" data-card="'+enemyCard.id+'" data-pose="'+enemyCard.id+'"')
  const tide=mode=>byKey(mode,()=>inspectAction({type:'tide',mode}),'power',!legal.some(a=>a.mode===mode))
- const title=s.puzzle?t(s.puzzle==='trial'?'trialDesc':s.puzzle):t(s.style)+' · '+t(s.style+'Desc')
+ const tip=s.mode==='adventure'&&typeof voyageTip==='function'&&voyageTip(s)
+ const title=tip||(s.puzzle?t(s.puzzle==='trial'?'trialDesc':s.puzzle):t(s.style)+' · '+t(s.style+'Desc'))
  const current=chosen?cardIn(s,chosen):null
- const center=chosen?btn(esc(nameOf(current))+' · '+t('target')+(targets.some(a=>!a.target)?' / '+t('self'):'')+'　×',()=>{chosen=null;render()},'aimText'):
- btn(title,()=>pop(t('tide'),'<p>'+title+'</p><p>'+t('floodDesc')+'</p><p>'+t('ebbDesc')+'</p>'), 'brief')
+ const center=chosen?btn(esc(nameOf(current))+' · '+t('target')+(targets.some(a=>!a.target)?' / '+t('self'):'')+' · '+t('cancel'),()=>{chosen=null;render()},'aimText'):
+ typeof voyagePanel==='function'?voyagePanel(s,title):TurnReview.panel(title)
+ const lesson=s.mode==='trial'&&!s.over&&!hand?'<div class="trialGesture">'+icon(s.player.tide>=6?'wave':'battle')+CombatInput.text(s.player.tide>=6?'push':'trial')+'</div>':''
  const h=ranked(s)?'':byKey('hint',()=>{const a=B.hint(s);if(a)inspectAction(a)},'hint')
  const redraw=legal.some(a=>a.type==='mulligan')?byKey('mulligan',()=>inspectAction({type:'mulligan'})):''
  const status=s.mode==='trial'?t('trial'):t('step',s.stage)+(ranked(s)?' · '+t('ranked'):practiceOnly(s)?' · '+t('practice'):'')
  game.style.setProperty('--field','url("'+new URL('assets/battlefields/'+fieldNames[Object.keys(B.opponents).indexOf(s.enemyId)]+'-high.webp',document.baseURI).href+'")')
- return '<div class="arena'+(Banter.speaks(s)?' talk':'')+'"><div class="adversary">'+btn(icon('settings'),pauseDuel,'nav',false,'aria-label="'+t('settings')+'"')+faceEnemy+'<div class="opbars">'+meter(s.enemy.tide)+'<small>'+crystals(s.enemy.mana+'/'+s.enemy.manaMax)+'　'+t('hand')+' '+s.enemy.hand.length+'</small></div></div>'+Banter.slot(s)+
+ return '<div class="arena'+(Banter.speaks(s)?' talk':'')+(option.fast?' rapid':'')+'">'+TideFX.deck(s)+'<div class="adversary">'+btn(icon('settings'),pauseDuel,'nav',false,'aria-label="'+t('settings')+'"')+faceEnemy+'<div class="opbars">'+meter(s.enemy.tide)+'<small>'+crystals(s.enemy.mana+'/'+s.enemy.manaMax)+'　'+t('hand')+' '+s.enemy.hand.length+'</small></div></div>'+Banter.slot(s)+
  '<div class="ranks enemyline">'+s.enemy.field.map(unit).join('')+'</div>'+center+
  '<div class="ranks allyline">'+s.player.field.map(unit).join('')+'</div>'+
  '<div class="resources"><div data-unit="player"><b class="vital">'+hearts(s.player.hp+'/'+s.player.maxHp)+'</b><strong>'+crystals(s.player.mana+'/'+s.player.manaMax)+'</strong></div>'+
  '<div>'+meter(s.player.tide)+'<small>'+t('tide')+' '+s.player.tide+'/6</small></div>'+tide('flood')+tide('ebb')+'</div>'+
- '<div class="hand">'+hand+'</div><div class="orders"><small>'+status+'<br>'+t('turn')+' '+s.turnCount+'</small>'+redraw+h+byKey('end',()=>takeTurn({type:'end'}),'gold',s.over)+'</div></div>'+
- '<aside class="intel"><h2>'+t(s.mode)+'</h2><p>'+title+'</p><p>'+t('flood')+' · '+t('floodDesc')+'</p><p>'+t('ebb')+' · '+t('ebbDesc')+'</p>'+(current?infoIn(s,current):'<p>'+t('act')+'</p>')+'</aside>'
+ '<div class="hand">'+(hand||lesson)+'</div><div class="orders"><small>'+status+'<br>'+t('turn')+' '+s.turnCount+'</small>'+redraw+h+byKey('end',()=>takeTurn({type:'end'}),'gold',s.over)+'</div></div>'+
+ '<aside class="intel"><h2>'+t(s.mode)+'</h2><p>'+esc(title)+'</p><p>'+t('flood')+' · '+t('floodDesc')+'</p><p>'+t('ebb')+' · '+t('ebbDesc')+'</p>'+(current?infoIn(s,current):'<p>'+t('act')+'</p>')+'</aside>'
 }
 views.duel=()=>{Banter.enter(duel);return battlefield(duel)}
-// A drag never commits a move. A valid drop opens the same cancellable preview as a tap.
-let drag=null
-game.addEventListener('pointerdown',e=>{
- const b=e.target.closest('[data-unit]')
- if(b&&!busy&&view==='duel'&&B.actions(duel).some(a=>a.uid===b.dataset.unit))drag={uid:b.dataset.unit,x:e.clientX,y:e.clientY}
-})
-game.addEventListener('pointercancel',()=>{drag=null})
-document.addEventListener('pointerup',e=>{
- const d=drag;drag=null
- if(!d||busy||view!=='duel'||Math.hypot(d.x-e.clientX,d.y-e.clientY)<25)return
- const drop=document.elementFromPoint(e.clientX,e.clientY)
- const id=drop?.closest('[data-unit]')?.dataset.unit
- const a=B.actions(duel).find(a=>a.uid===d.uid&&(a.target?a.target===(id==='enemy'?'hero':id):!!drop?.closest('.allyline')))
- if(a)inspectAction(a)
- else score.cue('card_return')
-})
