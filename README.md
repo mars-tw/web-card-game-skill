@@ -37,3 +37,14 @@ Android 安裝檔使用測試簽章。更新前請先匯出存檔。如果裝置
 ## 授權與支援
 
 [授權條款](LICENSE) · [素材與第三方程式](CREDITS.md) · [更新紀錄](CHANGELOG.md) · [隱私政策](https://mars-tw.github.io/web-card-game-skill/privacy.html) · [遊戲支援](https://mars-tw.github.io/web-card-game-skill/support.html)
+
+## Android Play Games
+
+[Android 隱私權政策](https://mars-tw.github.io/web-card-game-skill/android-privacy.html)
+
+預設建置不會啟動 Play Games。若要測試登入、成就、排行榜與手動備份，請使用自己的遊戲專案和測試帳號。
+
+1. 在 Play Console 建立自己的遊戲服務，用 Android 應用程式識別碼及測試簽章設定 OAuth。啟用 Saved Games，建立一個分數越高越好的排行榜與三項成就。
+2. 在 `android/app/src/main/res/values/mars_games.xml` 填入遊戲服務專案編號。在 `android/app/src/main/java/tw/mars/pgs/GameConfig.java` 填入實際的 `PACKAGE`、`BOARD` 與三個 `AWARDS`，確認設定後將 `LIVE` 改為 `true`。請勿提交金鑰或簽章。
+3. 執行 `node prepare.mjs --play-games`，再建置 Android。每次更新遊戲內容後都要重新執行這道指令。分數取自勝場數，三項成就的門檻依序為 1、10、50。
+4. 在遊戲設定開啟 Google Play Games。確認備份後才會上傳進度。還原會取代本機進度，請先留一份備份。發布前請用自己的帳號核對權限、資料安全、隱私權政策及適用的目標年齡規範。

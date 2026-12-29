@@ -35,6 +35,9 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+        <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/mars_games_id" />
+        <provider android:name="com.google.android.gms.games.provider.PlayGamesInitProvider"
+            android:authorities="${applicationId}.playgamesinitprovider" tools:node="remove" />
     </application>
 
     <uses-permission android:name="android.permission.INTERNET" />
