@@ -54,7 +54,44 @@ function beaconGift(p){
  p.beaconGift=true
  return true
 }
-function fromLegacy(bundle,device={}){
+// Only the six keys produced by the R32 transfer page are portable. Never trust its device bag as a profile.
+function legacyDevice(device){
+ if(device==null)return {}
+ if(typeof device!=='object'||Array.isArray(device))fail('INVALID_SAVE')
+ const fields={}
+ for(const [key,cap] of [['card_pack_pity_v1',19],['card_pack_hero_pity_v1',34],['card_tide_trial_v1',1]]){
+  if(!Object.hasOwn(device,key))continue
+  const value=device[key]
+  if(!['string','number'].includes(typeof value)||!/^(?:0|[1-9][0-9]?)$/.test(String(value))||Number(value)>cap)fail('INVALID_SAVE')
+  fields[key]=String(value)
+ }
+ const record=key=>{
+  const raw=device[key]
+  if(typeof raw!=='string'||raw.length>32768)fail('INVALID_SAVE')
+  let item
+  try{item=JSON.parse(raw)}catch{fail('INVALID_SAVE')}
+  if(!item||typeof item!=='object'||Array.isArray(item))fail('INVALID_SAVE')
+  return item
+ }
+ if(Object.hasOwn(device,'card_star_challenges_v1')){
+  const item=record('card_star_challenges_v1')
+  if(item.version!==Core.STARS_VERSION||!item.best||typeof item.best!=='object'||Array.isArray(item.best)||Object.keys(item.best).length>256)fail('INVALID_SAVE')
+  for(const [key,n] of Object.entries(item.best))if(!/^[a-z0-9_]{1,72}:(easy|normal|hard)$/.test(key)||qty(n)!==n||n>3)fail('INVALID_SAVE')
+  fields.card_star_challenges_v1=JSON.stringify(Core.migrateStarRecord(item))
+ }
+ if(Object.hasOwn(device,'card_chronicle_v1')){
+  const item=record('card_chronicle_v1'),claims=item.claimed??item.claimedChapters
+  if(!Array.isArray(claims)||claims.length>256||claims.some(k=>typeof k!=='string'||k.length>100))fail('INVALID_SAVE')
+  fields.card_chronicle_v1=JSON.stringify(Core.migrateChronicle(item))
+ }
+ if(Object.hasOwn(device,'card_win_streak_v1')){
+  const {current,best}=record('card_win_streak_v1')
+  if(qty(current)!==current||qty(best)!==best||current>best||best>1000000)fail('INVALID_SAVE')
+  fields.card_win_streak_v1=JSON.stringify({current,best})
+ }
+ return fields
+}
+function fromLegacy(bundle,device=legacyDevice(bundle?.device)){
  if(bundle.schema!=='card-save-r32'||!bundle.stats||!bundle.deck||!bundle.collection||Array.isArray(bundle.collection))fail('INVALID_SAVE')
  const p=fresh(),s=bundle.stats
  for(const [k,v] of Object.entries(bundle.collection)){
@@ -72,10 +109,23 @@ function fromLegacy(bundle,device={}){
  p.freePack=p.stats.packsOpened===0
  p.pity.rare=qty(Number(device.card_pack_pity_v1));p.pity.hero=qty(Number(device.card_pack_hero_pity_v1))
  p.trial=device.card_tide_trial_v1==='1'
- p.legacy=copy({stats:s,goals:bundle.goals||{},quests:bundle.quests||{},voyage:bundle.voyage||null,content:bundle.tideContent,practice:bundle.tidePractice,checkpoint:bundle.tideSession,records:Object.fromEntries(Object.entries(device).filter(([k])=>/^card_(chronicle|star|tide_content|tide_session|voyage|pack_pity|pack_hero_pity)/.test(k)))})
+ p.legacy=copy({stats:s,goals:bundle.goals||{},quests:bundle.quests||{},voyage:bundle.voyage||null,content:bundle.tideContent,practice:bundle.tidePractice,checkpoint:bundle.tideSession,records:Object.fromEntries(Object.entries(device).filter(([k])=>/^card_(chronicle|star|win_streak|tide_trial|tide_content|tide_session|voyage|pack_pity|pack_hero_pity)/.test(k)))})
  p.carry=carryFrom(p.legacy.checkpoint)
  p.touched=true
  return p
+}
+// An older save can add cards once. It cannot replace an active voyage, deck or consumable balances.
+function legacyImport(bundle,current){
+ const incoming=fromLegacy(bundle)
+ if(!current.touched&&!current.run&&!current.history.length&&!current.stats.packsOpened&&!current.daily&&!current.coins)return incoming
+ const next=copy(current)
+ const known=next.legacy||{}
+ if(!known.r32Merged&&!known.stats){
+  for(const [id,n] of Object.entries(bundle.collection))next.collection[id]=Math.max(qty(next.collection[id]),n)
+ }
+ next.legacy={...incoming.legacy,...known,records:{...incoming.legacy.records,...known.records},r32Merged:true}
+ next.trial=!!(next.trial||incoming.trial)
+ return checked(next)
 }
 // 舊引擎的半局用另一套卡牌編號、潮能與亂數，盤面不能直接換算。
 // 只取出對手、牌組和當時比分，交給玩家決定重打或結案。
@@ -353,6 +403,33 @@ function settle(p,rng=Math.random){
  }else r.choices=offer(r,rng)
  return true
 }
+// Pick among the three earned offers only. Keep the four locked cards and a playable opening curve.
+function swapPlan(r){
+ if(!r||r.phase!=='victory'||!r.choices?.length)return null
+ const early=r.deck.filter(id=>byId[id].cost<=2).length
+ const bodies=r.deck.filter(id=>byId[id].type==='minion').length
+ const goal=r.style==='aggro'?9:7
+ const penalty=(cheap,units)=>Math.max(0,goal-cheap)*3+Math.max(0,9-units)*4
+ let best=null,top=-Infinity
+ for(const id of r.choices){
+  const add=byId[id]
+  if(!add)continue
+  for(const slot of targets(r.deck,id)){
+   const remove=byId[r.deck[slot]]
+   const cheap=early-Number(remove.cost<=2)+Number(add.cost<=2)
+   const units=bodies-Number(remove.type==='minion')+Number(add.type==='minion')
+   if(cheap<Math.min(early,6)||units<Math.min(bodies,8))continue
+   const style=score(add,r.style)-score(remove,r.style)
+   const utility=style*2+penalty(early,bodies)-penalty(cheap,units)
+    +Number(r.deck.filter(x=>x===remove.id).length>1)-Math.abs(add.cost-remove.cost)*.25
+   if(utility>top){
+    top=utility
+    best={id,slot,out:r.deck[slot],style,early:cheap}
+   }
+  }
+ }
+ return best
+}
 function rewards(r){if(r.phase!=='victory')fail('BAD_PHASE');r.phase='swap'}
 function next(r){
  r.phase='map';r.stage++;r.options=null;r.choices=[];r.enemy=null
@@ -440,5 +517,5 @@ function recycle(p,key){
  p.collection[key]--;p.coins+=C.DISMANTLE_VALUE[byId[id].rarity]
 }
 function updateProfile(save){const p=Object.assign(fresh(),save); p.stats=Object.assign(fresh().stats,p.stats);return p}
-return {fresh,beaconGift,checked,restoreMatch,practiceRecords,read,save,fromLegacy,updateProfile,uid,copy,qty,count,total,max,canAdd,own,validate,styles,seeds,keys,faces,byId,pool,costs,score,suggest,build,draft,targets,passage,config,begin,settle,rewards,swap,relic,upgrade,retry,revive,renew,carryFrom,carryBattle,carryClose,CARRY_GOLD,closeRun,pack,recycle,reserveCopies,LOCAL}
+return {fresh,beaconGift,checked,restoreMatch,practiceRecords,read,save,fromLegacy,legacyImport,updateProfile,uid,copy,qty,count,total,max,canAdd,own,validate,styles,seeds,keys,faces,byId,pool,costs,score,suggest,build,draft,targets,passage,config,begin,settle,rewards,swapPlan,swap,relic,upgrade,retry,revive,renew,carryFrom,carryBattle,carryClose,CARRY_GOLD,closeRun,pack,recycle,reserveCopies,LOCAL}
 })

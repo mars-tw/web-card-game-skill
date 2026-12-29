@@ -2,7 +2,7 @@
 const G=TideProgress,B=TideBattle,C=TideCloud,N=TideNative,game=document.querySelector('#game'),sheet=document.querySelector('#sheet')
 const locales=['zh-Hant','zh-Hans','en','ja','ko'], langs=['繁體中文','简体中文','English','日本語','한국어']
 function readOptions(){
- try{return JSON.parse(localStorage.getItem('tide-options')||'{}')||{}}catch{return {}}
+ try{const saved=JSON.parse(localStorage.getItem('tide-options')||'{}');return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{}}catch{return {}}
 }
 let p=G.fresh(),view='home',busy=false,fatal=false,unsaved=false,temp={},actions=[],modal=null,noticeTimer,option=readOptions()
 let wallet=null,duel=null,chosen=null,match=null,rankMode='fair',standings=null,adFailed=false

@@ -6,11 +6,19 @@
 
 ## 下載
 
-[App Store](https://apps.apple.com/tw/app/id6819988115)　[Android 安裝檔（APK）](https://github.com/mars-tw/web-card-game-skill/releases/download/v1.4.0/web-card-game-skill-1.4.0.apk)
-
-燈海公會帶來 40 張法術卡，先送你 4 張。把手牌拖到戰場上亮起的地方，放手就能出牌。
+[App Store](https://apps.apple.com/app/id6819988115)　[Android 安裝檔（APK）](https://github.com/mars-tw/web-card-game-skill/releases/download/v1.4.1/web-card-game-skill-1.4.1.apk)
 
 Android 安裝檔使用測試簽章。更新前請先匯出存檔。如果裝置提示簽章不同，請保留原本的 App，以免進度遺失。
+
+## 打完第一場，換牌前先看法力差
+
+一張卡貴兩點法力，下一回合還出得了招嗎？現在可以先比較，再照建議換牌、自己挑，或直接帶原牌組出航。
+
+回港後再按「開始冒險」，就能接著用上次的流派和核心卡。
+
+第一次開啟會跟著手機語言顯示。到港口右上角的設定，可以切換繁體中文、英文、日文、韓文或簡體中文。
+
+以上是 Android 開源版 1.4.1 的更新。iPhone 請以 App Store 頁面顯示的版本為準。
 
 ## 遊戲畫面
 

@@ -36,3 +36,15 @@
 .home nav .tab span{font-size:clamp(12px,3.4vw,16px);line-height:1.3}
 @media(max-height:545px){.home .guildCaption{display:none}}
 @media(max-width:450px){html:not(:lang(zh)) .deckPlans>div{grid-template-columns:repeat(3,1fr)}}
+
+.swapAdvice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;margin:.65rem 0;padding:.75rem;background:#071e34e8;border:1px solid #42677e;border-radius:12px}
+.swapAdvice>div{display:flex;align-items:center;gap:6px;min-width:0}
+.swapAdvice .art{position:relative;display:block;inset:auto;flex:none;width:clamp(36px,12vw,62px);height:clamp(50px,16vw,84px);background-size:cover;background-position:center;border-radius:5px}
+.swapAdvice small,.swapAdvice strong{display:block;line-height:1.35;overflow-wrap:anywhere}
+.swapAdvice>div:last-of-type strong{color:#fff0ae}
+.swapAdvice p{grid-column:1/-1;margin:0;line-height:1.5;color:#bce9f3}
+
+.swapAdvice .swapCost{grid-column:1/2;font-size:14px}
+.swapAdvice button[data-key="keepDeck"]{grid-column:2/3;align-self:center;min-height:44px;padding:5px;color:#ffe6b1;border-color:#b49b64}
+.refitReceipt{color:#bce9f3;font-weight:700;line-height:1.45;margin:.45rem 0}
+@media(max-width:370px){.swapAdvice .swapCost,.swapAdvice button[data-key="keepDeck"]{grid-column:1/-1}}

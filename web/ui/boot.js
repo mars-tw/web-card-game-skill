@@ -1,5 +1,6 @@
 'use strict'
-const deviceLanguage=()=>{const lang=navigator.language||'';return /^zh-(Hans|CN|SG)/i.test(lang)?'zh-Hans':/^ja|^ko|^en/.test(lang)?lang.slice(0,2):'zh-Hant'}
+const deviceLanguage=()=>window.TideDeviceLocale(navigator.language)
+document.documentElement.lang=deviceLanguage()
 try{
  const original=localStorage.getItem(G.LOCAL)
  if(!original){
@@ -8,7 +9,9 @@ try{
  }
  p=G.checked(G.read())
  if(!C.sync)G.beaconGift(p)
- if(!original&&!p.touched)p.language=deviceLanguage()
+ // Legacy profiles keep their saved choice until the player requests automatic updates.
+ if(!original&&!p.touched){ option.followDevice=true;saveOpt() }
+ if(option.followDevice===true)p.language=deviceLanguage()
  let challengeLost=false
  try{
   match=G.restoreMatch(JSON.parse(localStorage.getItem('tide.match')||'null'),B)

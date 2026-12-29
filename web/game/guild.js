@@ -55,12 +55,25 @@
   if(Number(new Date(stamp).toISOString().slice(0,10).replaceAll('-',''))!==day)throw Error('INVALID_DAY')
   return stamp/86400000
  }
+ // A low curve alone runs out of cards against walls and repeated summons.
+ // The same twenty-card loan deck for both matchups keeps pressure after turn four.
+ const breakers=('emberpup wolf beacon14 dawnRider emberpup alleySkirmisher alleySkirmisher beacon02 '+
+  'firebolt beacon17 raptor packHowler packHowler dawnRider heroScarra paladin '+
+  'stormGriffin highArchivist dragon bloodmoonQueen').split(' ')
  function daily(G,B,day){
   const n=dayIndex(day)
   const mod=m=>((n%m)+m)%m
   const style=G.styles[mod(5)],enemy=Object.keys(B.opponents)[mod(6)]
-  const deck=G.build(plans[style].split(' '),style)
+  // Keep the fast opening and add a way past shields or a board of returning minions.
+  const counter=style==='aggro'&&['op_moen','op_isold'].includes(enemy)
+  const deck=counter?breakers.slice():G.build(plans[style].split(' '),style)
   return {mode:'boss',voyage:true,style,enemy,stage:1,deck,seed:'lighthouse-'+day}
+ }
+ // Saved battles from before the counter deck keep their original cards and one daily claim.
+ function matchesDailyDeck(G,expected,deck){
+  if(JSON.stringify(deck)===JSON.stringify(expected.deck))return true
+  return expected.style==='aggro'&&['op_moen','op_isold'].includes(expected.enemy)&&
+    JSON.stringify(deck)===JSON.stringify(G.build(plans.aggro.split(' '),'aggro'))
  }
  function claim(p,day,turns,today=dayNumber()){
   if(day!==today||!Number.isSafeInteger(turns)||turns<1||p.daily?.day>today)return 0
@@ -70,5 +83,5 @@
   p.coins+=35
   return 35
  }
- return Object.freeze({recommend,daily,claim,dayNumber})
+ return Object.freeze({recommend,daily,matchesDailyDeck,claim,dayNumber})
 })

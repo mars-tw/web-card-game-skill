@@ -7,9 +7,7 @@
   const back = document.querySelector('header a');
   const privacy = document.body.dataset.page === 'privacy';
   const languages = ['zh-Hant','zh-Hans','en','ja','ko'];
-  const language = navigator.language || '';
-  const fallback = /^zh-(Hans|CN|SG)/i.test(language) ? 'zh-Hans' :
-      /^(ja|ko|en)/.test(language) ? language.slice(0,2) : 'zh-Hant';
+  const fallback = window.TideDeviceLocale(navigator.language);
   const choose = lang => {
     const i = languages.indexOf(lang);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.lang === lang));

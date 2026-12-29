@@ -1,13 +1,17 @@
 'use strict'
 // The offline client can show borrowed challenge decks. Only owned cards can be saved.
 const guildCards=()=>G.pool.filter(c=>c.faction==='beacon')
+// A returning captain can sail with the last legal build. Custom routes stay on the existing secondary action.
+const returningCaptain=()=>!C.sync&&!p.carry&&!!(p.history.length||p.clears||p.stats.wins||p.stats.losses||p.firstSail)
 function startVoyage(){
  if(p.run)return journey()
- if(C.sync||p.history.length||p.carry||p.clears||p.stats.wins||p.stats.losses||p.firstSail)return course()
- const core=['wolf','footman','beacon02','beacon01']
+ if(C.sync||p.carry)return course()
+ const returning=returningCaptain()
+ const core=returning?p.core.slice():['wolf','footman','beacon02','beacon01']
  if(!core.every(id=>G.count(p,id)))return course()
- const r=G.draft(p,core,'aggro','home',false,true)
- r.lesson=true;p.firstSail=true
+ const region=returning&&p.region==='sea'&&p.unlocked.includes('sea')?'sea':'home'
+ const r=G.draft(p,core,returning?p.style:'aggro',region,false,true)
+ if(!returning){r.lesson=true;p.firstSail=true}
  G.begin(r,B,p.adView)
  commit();journey()
 }
@@ -74,11 +78,12 @@ function guildCollection(){
 }
 function harborCalls(){
  const counts=guildCards().filter(c=>G.count(p,c.id)).length
- const sub=p.run?t(p.run.style)+' · '+t('step',p.run.stage):t('beacon')
- const strip=p.run?p.run.core.slice(0,3):['beacon01','beacon08','beacon40']
+ const quick=!p.run&&returningCaptain()
+ const sub=quick?t(p.style)+' · '+t(p.region==='sea'&&p.unlocked.includes('sea')?'sea':'bay'):p.run?t(p.run.style)+' · '+t('step',p.run.stage):t('beacon')
+ const strip=quick?p.core.slice(0,3):p.run?p.run.core.slice(0,3):['beacon01','beacon08','beacon40']
  const sample=strip.map(id=>art(G.byId[id])).join('')
- const badge=p.run?'':('<span>'+counts+' / '+guildCards().length+'</span>')
- const secondary=p.carry?byKey('carry',openCarry,'link carry'):byKey('trial',trial,'link')
+ const badge=p.run||quick?'':('<span>'+counts+' / '+guildCards().length+'</span>')
+ const secondary=p.carry?byKey('carry',openCarry,'link carry'):quick?byKey('course',course,'link'):byKey('trial',trial,'link')
  return '<div class="calls"><div class="guildCaption"><div aria-hidden="true">'+sample+'</div><b>'+esc(sub)+'</b>'+badge+'</div>'+
   byKey(p.run?'resume':'sail',startVoyage,'gold heroAction')+secondary+'</div>'
 }

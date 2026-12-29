@@ -71,7 +71,7 @@ function recordDaily(s){
  if(!s.win||!s.over||match.daily!==TideGuild.dayNumber())return
  const expected=TideGuild.daily(G,B,match.daily)
  if(s.mode!=='boss'||s.enemyId!==expected.enemy||match.options.seed!==expected.seed||!s.voyage||
-   match.options.style!==expected.style||JSON.stringify(match.options.deck)!==JSON.stringify(expected.deck))return
+   match.options.style!==expected.style||!TideGuild.matchesDailyDeck(G,expected,match.options.deck))return
  const reward=TideGuild.claim(p,match.daily,s.turnCount)
  commit()
  if(reward)match.payout=reward

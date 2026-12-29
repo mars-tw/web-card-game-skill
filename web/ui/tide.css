@@ -189,3 +189,10 @@ output.show{opacity:1}
 body.reduce *,body.reduce :before,body.reduce :after{animation:none!important;transition:none!important}
 body.reduce .unseal{display:none}
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}.unseal{display:none}}
+
+/* The native slider remains keyboard-operable. Its full hit area stays 46px high. */
+.settings input[type="range"]{appearance:none;min-height:46px;padding:0 6px;border:none;background:transparent;accent-color:#8be2f7;touch-action:pan-y}
+.settings input[type="range"]::-webkit-slider-runnable-track{height:8px;border:1px solid #93c7d3;border-radius:4px;background:#154866}
+.settings input[type="range"]::-webkit-slider-thumb{appearance:none;margin-top:-12px;width:30px;height:30px;background:url(../assets/ui/mark-tide.webp) center/contain no-repeat}
+.settings input[type="range"]::-moz-range-track{height:8px;border:1px solid #93c7d3;border-radius:4px;background:#154866}
+.settings input[type="range"]::-moz-range-thumb{width:30px;height:30px;border:none;background:url(../assets/ui/mark-tide.webp) center/contain no-repeat}

@@ -126,7 +126,7 @@ function drawRoute(r){
  const alt=ocean?'op_scarra':'op_magister_vey'
  let body='<div class="chartHero">'+tile(ocean?2:3)+'<small>'+t(ocean?'sea':'bay')+' · '+t(r.style)+(r.challenge?' · '+t('challenge'):'')+'</small>'+
   '<h2>'+t('step',r.stage)+' · '+title+'</h2></div><div class="chartTrack">'+track.map((v,j)=>'<span class="'+(j===i?'current':j<i?'passed':'')+'">'+(typeof v==='string'?icon(v==='relic'?'compass':'lantern'):v)+'</span>').join('')+'</div>'+
-  voyageCoach(r,'map')
+  lastRefit(r)+voyageCoach(r,'map')
  if(r.stage===2)body+='<p class="routePrompt">'+t('routeHint')+'</p><div class="routeFork">'+
   [route[1],alt].map(id=>btn(art(G.byId[B.opponents[id].hero])+'<b>'+t(id)+'</b>',()=>{r.enemy=id;commit();render(true)},
    'rivalSelect '+(id===op?'active':''),false,'data-foe="'+id+'" aria-pressed="'+(id===op)+'"')).join('')+'</div>'
@@ -143,16 +143,50 @@ function drawRoute(r){
 function abandon(){
  ask(t('abandon'),t('keep'),()=>{G.closeRun(p);commit();home()})
 }
+function manaChange(from,to){
+ const diff=G.byId[to].cost-G.byId[from].cost
+ return t(diff>0?'swapMore':diff<0?'swapLess':'swapSame',Math.abs(diff))
+}
+function lastRefit(r){
+ const action=r.events.find(event=>event.after===r.stage-1&&Object.hasOwn(event,'swap'))
+ if(!action)return ''
+ const from=r.proofs?.[action.after-1]?.options?.deck?.[action.slot]
+ const text=action.swap===null?t('deckKept'):
+  G.byId[from]&&G.byId[action.swap]?t('swapDone',nameOf(G.byId[action.swap]),manaChange(from,action.swap)):''
+ return text?'<p class="refitReceipt" role="status">'+esc(text)+'</p>':''
+}
+function swapAdvice(r,plan,keep){
+ const card=(caption,id)=>{
+  const c=G.byId[id]
+  return '<div>'+art(c)+'<div><small>'+t(caption)+' · '+crystals(c.cost)+'</small><strong>'+esc(nameOf(c))+'</strong></div></div>'
+ }
+ return '<aside class="swapAdvice">'+card('v_remove',plan.out)+card('v_in',plan.id)+
+  '<p class="swapCost">'+esc(manaChange(plan.out,plan.id))+'<br>'+esc(t('swapFree',p.coins))+'</p>'+
+  byKey('keepDeck',keep,'link')+'</aside>'
+}
 function victory(r){
  const fin=r.phase==='complete',q=r.results.at(-1)
+ const plan=!fin&&r.stage===1?G.swapPlan(r):null
+ const manual=()=>{if(fin){G.closeRun(p);commit();go('pack')}else{G.rewards(r);commit();journey()}}
+ const keep=()=>{
+  if(p.run!==r||r.phase!=='victory')return journey()
+  G.rewards(r);G.swap(r,null,null);commit();journey()
+ }
+ const accept=()=>{
+  if(p.run!==r||r.phase!=='victory'||r.deck[plan.slot]!==plan.out||!r.choices.includes(plan.id)||
+     !G.targets(r.deck,plan.id).includes(plan.slot))return journey()
+  G.rewards(r)
+  G.swap(r,plan.id,plan.slot)
+  commit();journey()
+ }
  warm(...r.choices.map(id=>'cards/'+id+'.webp'))
  return page(fin?'complete':'win','<div class="winart"></div>'+Banter.quote(q.enemy,true,q.turns+q.hp,'after')+'<div class="stars" role="img" aria-label="'+q.stars+' / 3">'+[1,2,3].map(i=>glyph(i<=q.stars?'star':'star-off')).join('')+'</div><h2>'+t('step',q.stage)+' · '+t(q.enemy)+'</h2>'+
  line(hearts(q.hp)+'　 ·　'+t('turn')+' '+q.turns,'+'+coins(q.coins))+
  (q.extraGold?'<small>'+t('v_bonus',q.extraGold)+'</small>':'')+
  line(t('map')+'　'+r.stage+' / 5',t('voyageTotal')+' '+coins(r.results.reduce((a,b)=>a+b.coins,0)))+
- (q.treasure?'<p class="routePrompt">'+t('v_loot')+'</p>'+voyageGear([q.treasure]):'')+voyageCoach(r,'victory')+
+ (q.treasure?'<p class="routePrompt">'+t('v_loot')+'</p>'+voyageGear([q.treasure]):'')+(plan?swapAdvice(r,plan,keep):voyageCoach(r,'victory'))+
  (fin?line(t('prize'),'× 1'):'<p>'+t('healed')+'</p>'),
- byKey(fin?'prize':'swap',()=>{if(fin){G.closeRun(p);commit();go('pack')}else{G.rewards(r);commit();journey()}},'gold'))
+ plan?row(btn(t('chooseMySwap'),manual,'',false,'data-key="swap"'),byKey('useSwap',accept,'gold')):byKey(fin?'prize':'swap',manual,'gold'))
 }
 function revivalPreview(s){
  return '<br><strong>'+t('v_afterRevive',Math.ceil(s.player.maxHp/2),s.player.maxHp,s.player.hand.length,s.player.field.length)+'</strong>'
@@ -174,7 +208,7 @@ function defeat(r){
 }
 function swapScreen(r){
  const reward=temp.reward
- const replace=(id,j)=>pop(t('replacement'),'<div class="routeSwap"><h3>'+t('v_remove')+'</h3>'+info(G.byId[id])+'<h3>'+t('v_in')+'</h3>'+info(G.byId[reward])+'</div>',
+ const replace=(id,j)=>pop(t('replacement'),'<div class="routeSwap"><h3>'+t('v_remove')+'</h3>'+info(G.byId[id])+'<h3>'+t('v_in')+'</h3>'+info(G.byId[reward])+'</div><p class="swapCost">'+esc(manaChange(id,reward))+' · '+esc(t('swapFree',p.coins))+'</p>',
   byKey('cancel',hide)+byKey('ok',()=>{G.swap(r,reward,j);commit();journey()},'gold'))
  const body=(!reward?voyageCoach(r,'swap'):'')+'<p>'+t(reward?'swapOut':'swapDesc')+'</p><div class="offers">'+list(r.choices,id=>cardBtn(G.byId[id],()=>pop(t('swap'),info(G.byId[id]),byKey('pick',()=>{temp.reward=id;render()},'gold')),'',id===reward?'active':''))+'</div>'+
  (!reward?'<div class="offernotes">'+r.choices.map(id=>'<section><h3>'+esc(nameOf(G.byId[id]))+'</h3>'+esc(descOf(G.byId[id]))+'</section>').join('')+'</div>':list(r.deck,(id,j)=>cardBtn(G.byId[id],()=>replace(id,j),j<4?t('core'):'','',!G.targets(r.deck,reward).includes(j))))
@@ -193,7 +227,7 @@ Object.assign(views,{
  course:()=>page('course','<p>'+t('length')+'</p>'+['home','sea'].map((id,i)=>{
  const locked=i&&!p.unlocked.includes('sea')
  return btn(tile(i?2:3)+'<h2>'+t(i?'sea':'bay')+'</h2><p>'+t(locked?'freeSea':i?'seaText':'bayText')+'</p>',()=>{if(locked)return shop();temp.region=id;go('draft')},'route')
- }).join('')),
+ }).join('')+byKey('trial',trial,'link wide')),
  styles:stylesView,draft:()=>draftScreen(false),editor:()=>draftScreen(true),
  run(){const r=p.run;return ({map:drawRoute,victory,complete:victory,defeat,swap:swapScreen,relic:eventsView,forge:eventsView})[r.phase](r)}
 })

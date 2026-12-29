@@ -45,6 +45,18 @@ views.pack=()=>{
  }
  return page('pack','<div class="packet"><i class="halo"></i><i class="backArt"></i><i class="sack"></i></div><h2>'+price+'</h2><p>'+t('odds')+'</p>'+line(t('sureRare'),t('packsOpened',p.pity.rare,20))+line(t('sureHero'),t('packsOpened',p.pity.hero,35)),byKey('openingPack',()=>free?open():ask(t('openingPack'),price,open),'gold',!free&&p.coins<100))
 }
+function languageChoices(){
+ const automatic=option.followDevice===true
+ const follow=['跟著裝置','跟随设备','Device language','端末に合わせる','기기 설정'][locales.indexOf(p.language)]
+ function setLanguage(lang){
+  option.followDevice=lang==='auto'
+  p.language=option.followDevice?window.TideDeviceLocale(navigator.language):lang
+  saveOpt();commit();render(true)
+ }
+ const button=(name,lang,selected,attr)=>btn(name,()=>setLanguage(lang),selected?'active':'',false,attr+' aria-pressed="'+selected+'"')
+ return button(follow,'auto',automatic,'data-follow-device')+
+   langs.map((s,i)=>button(s,locales[i],!automatic&&p.language===locales[i],'lang="'+locales[i]+'"')).join('')
+}
 function saveOpt(){keep('tide-options',JSON.stringify(option))}
 views.settings=()=>{
  const levels=score.levels(option)
@@ -52,7 +64,7 @@ views.settings=()=>{
  const check=k=>btn(t(k)+'　'+t(option[k]?'on':'off'),()=>{option[k]=!option[k];saveOpt();render(true)},'wide')
  const links=row(byKey('support',()=>{location.href='support.html?lang='+p.language}),byKey('privacy',()=>{location.href='privacy.html?lang='+p.language}))
  const consent=N.available()?btn(t('privacy')+' · '+t('settings'),async()=>{if(!await N.privacy())notice(t('adChoiceNone'))},'wide'):''
- return page('settings','<h2>'+t('language')+'</h2><div class="row wrap">'+langs.map((s,i)=>btn(s,()=>{p.language=locales[i];commit();render(true)},p.language===locales[i]?'active':'',false,'lang="'+locales[i]+'"')).join('')+'</div>'+slider('music','vol')+slider('sfx','sfxVol')+check('motion')+check('fast')+btn(t('quickTap')+'　'+t(option.quickTap?'on':'off'),()=>{option.quickTap=!option.quickTap;saveOpt();render(true)},'wide',false,'data-key="quickTap" aria-pressed="'+!!option.quickTap+'"')+'<p class="quickHelp">'+t('quickHelp')+'</p>'+btn(t('banter')+'　'+t(Banter.on()?'on':'off'),()=>{option.banter=!Banter.on();saveOpt();render(true)},'wide',false,'data-key="banter"')+byKey('account',()=>go('account'),'wide')+links+consent)
+ return page('settings','<h2>'+t('language')+'</h2><div class="row wrap">'+languageChoices()+'</div>'+slider('music','vol')+slider('sfx','sfxVol')+check('motion')+check('fast')+btn(t('quickTap')+'　'+t(option.quickTap?'on':'off'),()=>{option.quickTap=!option.quickTap;saveOpt();render(true)},'wide',false,'data-key="quickTap" aria-pressed="'+!!option.quickTap+'"')+'<p class="quickHelp">'+t('quickHelp')+'</p>'+btn(t('banter')+'　'+t(Banter.on()?'on':'off'),()=>{option.banter=!Banter.on();saveOpt();render(true)},'wide',false,'data-key="banter"')+byKey('account',()=>go('account'),'wide')+links+consent)
 }
 function summaryOf(o,updated){
  if(!o)return t('empty')
@@ -66,11 +78,7 @@ const localCopy=key=>{try{return JSON.parse(localStorage.getItem(key)||'null')}c
 function transfer(text){
  const raw=JSON.parse(text)
  const older=raw.schema==='card-save-r32'
- const next=older?G.fromLegacy(raw):G.checked(raw)
- if(older&&p.touched){
-  for(const k of ['run','proofs','clears','clearIds','pity','packs','history','claimed','freePack','trial'])next[k]=p[k]
-  next.legacy={...p.legacy,...Object.fromEntries(Object.entries(next.legacy).filter(([,v])=>v!=null))}
- }
+ const next=older?G.legacyImport(raw,p):G.checked(raw)
  for(const k of ['tokens','awards','equipped','revivals','adView'])next[k]=p[k]
  next.unlocked=p.unlocked.slice()
  next.freeUsed=p.freeUsed
@@ -79,10 +87,10 @@ function transfer(text){
  G.beaconGift(next)
  next.proofs=[]
  G.checked(next)
- ask(t('restore'),summaryOf(next)+'<br>'+t('replace'),()=>{
+ ask(t('restore'),summaryOf(next)+'<br>'+t(older&&next.legacy.r32Merged?'keepCurrent':'replace'),()=>{
   if(rescued!==null)commit()
   if(!keep('tide.backup',JSON.stringify(p)))return
-  G.save(next);p=next;forgetMatch();home();offerCarry()
+  G.save(next);p=next;if(!older||!next.legacy.r32Merged)forgetMatch();home();offerCarry()
  })
 }
 function backupDialog(read){
