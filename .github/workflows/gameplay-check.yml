@@ -1,0 +1,30 @@
+name: Gameplay check
+on:
+  push:
+    branches:
+      - qa/gameplay-20261230
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/qa/gameplay-20261230'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /web/
+            /tests/gameplay-check.mjs
+      - name: Test draw outcomes and small screens in headless Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund --no-save --no-package-lock playwright-core@1.61.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          CHROME_BIN="$(command -v google-chrome)"
+          export CHROME_BIN
+          node tests/gameplay-check.mjs

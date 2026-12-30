@@ -76,7 +76,7 @@ function land(f,atk){
  for(const e of f.events){
   const who=e.uid||e.defenderSide||e.side
   if(e.type==='shieldBreak')totals.set(who,{...totals.get(who),block:true})
-  if(['damage','heroDamage','heroHeal'].includes(e.type)&&e.amount){
+  if(['damage','heroDamage','heroHeal','fatigue'].includes(e.type)&&e.amount){
    const x=totals.get(who)||{}
    if(e.type==='heroHeal')x.heal=(x.heal||0)+e.amount;else x.hit=(x.hit||0)+e.amount
    totals.set(who,x)
@@ -115,7 +115,7 @@ async function animateTurn(frames){
   // 攻守標記不靠動態，低動態模式也看得出誰打誰。
   if(atk)seat(atk)?.classList.add('striker')
   if(to)seat(to)?.classList.add('struck')
-  if(a.type==='end'){land(f,null);await wait(option.fast?24:90)}
+  if(a.type==='end'){land(f,null);await wait(f.events.some(e=>e.type==='fatigue')&&!option.fast?380:option.fast?24:90)}
   else{
    if(to&&a.type==='attack')TideFX.strike(atk||a.uid,to,time.anticipation||time.impact/2)
    await Pose.attack({show:phase=>atk&&showPose(atk,phase),impact:()=>land(f,atk),wait,time})
@@ -188,7 +188,7 @@ function battlefield(s){
  '<div class="ranks enemyline">'+s.enemy.field.map(unit).join('')+'</div>'+center+
  '<div class="ranks allyline">'+s.player.field.map(unit).join('')+'</div>'+
  '<div class="resources"><div data-unit="player"><b class="vital">'+hearts(s.player.hp+'/'+s.player.maxHp)+'</b><strong>'+crystals(s.player.mana+'/'+s.player.manaMax)+'</strong></div>'+
- '<div>'+meter(s.player.tide)+'<small>'+t('tide')+' '+s.player.tide+'/6</small></div>'+tide('flood')+tide('ebb')+'</div>'+
+ '<div>'+meter(s.player.tide)+'<small class="tideStock"><span><span class="tideName">'+t('tide')+' </span>'+s.player.tide+'/6</span>'+(s.mode==='trial'?'':'<span class="deckLeft">'+t('deckLeft',s.player.deck.length)+'</span>')+'</small></div>'+tide('flood')+tide('ebb')+'</div>'+
  '<div class="hand">'+(hand||lesson)+'</div><div class="orders"><small>'+status+'<br>'+t('turn')+' '+s.turnCount+'</small>'+redraw+h+byKey('end',()=>takeTurn({type:'end'}),'gold',s.over)+'</div></div>'+
  '<aside class="intel"><h2>'+t(s.mode)+'</h2><p>'+esc(title)+'</p><p>'+t('flood')+' · '+t('floodDesc')+'</p><p>'+t('ebb')+' · '+t('ebbDesc')+'</p>'+(current?infoIn(s,current):'<p>'+t('act')+'</p>')+'</aside>'
 }

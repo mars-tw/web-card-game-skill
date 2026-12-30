@@ -49,7 +49,6 @@
 .hand button{height:min(100%,192px,29vw);flex:0 0 auto;aspect-ratio:.7}
 .arena .hand,.arena .ranks,.arena .hand button,.arena .unit{touch-action:none}
 .hand .card{height:100%;min-width:0}
-.hand .card strong{font-size:clamp(10px,1.45vh,14px)}
 .ready,.hand .ready .card{border-color:#81f6f0;box-shadow:0 0 0 1px #67fff1,0 0 10px #28fffd80}
 .aim,.select,.select .card{outline:2px solid var(--gold);outline-offset:2px;filter:drop-shadow(0 0 4px #ffc54c)}
 .orders small{margin-right:auto;max-width:34%}
@@ -196,7 +195,19 @@ dialog:has(.exchange)>.row:last-child{position:sticky;bottom:-18px;z-index:2;bac
 }
 .arena .brief,.arena .brief.recap,.arena .aimText{background-color:#051729db;border:none;text-shadow:0 1px 4px #07101c}
 .arena .brief:not(.recap){font-size:clamp(13px,3.4vw,15px)}
-.hand .card strong{font-size:clamp(11px,1.5vh,14px)}
+/* Reserve both badge rows even with three lines of text and eight cards in hand. */
+.hand button{min-width:clamp(100px,24vw,123px)}
+.hand .card strong{font-size:clamp(12px,1.5vh,14px);line-height:1.06;text-wrap:balance}
+.hand .card:has(.pow) strong{padding-bottom:clamp(26px,6.4vw,35px)}
+.tideStock{display:flex;justify-content:center;gap:6px;line-height:1.1;white-space:nowrap}
+.deckLeft{color:#c6e7fc}
+.drawLog p{margin:4px 0}
+output.drawNotice{top:max(56px,calc(env(safe-area-inset-top) + 56px));bottom:auto;width:max-content;max-width:min(430px,94vw);padding:7px 12px;font-size:14px;text-align:center}
+@media(max-width:365px),(max-height:540px){.resources .tideStock{gap:3px;font-size:11px}}
+@media(max-height:540px){
+ .tideStock:has(.deckLeft) .tideName{display:none}
+ .hand .card:has(.pow) strong{padding-bottom:24px}
+}
 @media(max-height:540px){.arena .brief:not(.recap),.arena .aimText{font-size:12px}}
 @media(max-height:480px) and (max-width:700px){.arena .brief:not(.recap),.arena .aimText{font-size:11px}}
 .trialGesture{display:flex;align-items:center;justify-content:center;gap:10px;color:#cfecff;text-wrap:balance;text-align:left;max-width:380px;line-height:1.4;font-size:clamp(14px,3.5vw,17px)}

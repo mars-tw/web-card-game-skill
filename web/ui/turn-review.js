@@ -1,7 +1,7 @@
 'use strict'
-// Keep only resolved, visible actions for the last opposing turn. No deck, draws or hidden hand.
+// Only resolved, visible actions. Never retain hidden cards, deck contents or successful draws.
 const TurnReview=(()=>{
- let owner=null,round=null
+ let owner=null,round=null,draws=[]
  const count=n=>n===1?t('oneMove'):t('moveCount',n)
  const unit=(state,uid)=>state?.player.field.find(c=>c.uid===uid)||state?.enemy.field.find(c=>c.uid===uid)
  function snapshot(card){
@@ -9,15 +9,34 @@ const TurnReview=(()=>{
  }
  function name(c){return c?esc(nameOf(c)):''}
  function begin(battle){
-  owner=battle;round=null
+  owner=battle;round=null;draws=[]
  }
  function record(f,previous,played){
-  if(owner!==duel||f.side!=='enemy'||f.action.type==='end'||!previous||duel.mode==='trial')return
+  if(!duel||duel.mode==='trial')return
+  if(owner!==duel)begin(duel)
+  // An end action often draws for the other side. Only the owner sees the lost card.
+  const messages=[]
+  for(const e of f.events){
+   if(e.type==='handBurn')messages.push(e.side==='player'?t('handBurn',nameOf(e.cardId)):t('enemyBurn'))
+   if(e.type==='fatigue')messages.push(t('fatigue',t(e.side==='player'?'me':'enemy'),e.amount))
+  }
+  if(messages.length){
+   draws.push(...messages)
+   notice(messages.join(' · '))
+   document.getElementById('message').classList.add('drawNotice')
+  }
+  if(f.side!=='enemy'||!previous)return
+  // The opening draw resolves on the enemy end frame, after their final play.
+  if(f.action.type==='end'){
+   if(round)round.endHp=f.state.player.hp
+   return
+  }
   const a=f.action,card=snapshot(played||unit(previous,a.uid))
   const target=snapshot(unit(previous,a.target))
   const after=target&&snapshot(unit(f.state,a.target))
   const blocked=f.events.some(e=>e.type==='shieldBreak'&&e.uid===a.target)
   if(!round)round={number:previous.turnCount,start:previous.player.hp,steps:[]}
+  round.endHp=f.state.player.hp
   round.steps.push({card,kind:a.mode||a.type,hero:a.target==='hero',target,after,blocked,
     beforeHp:previous.player.hp,hp:f.state.player.hp})
  }
@@ -66,14 +85,16 @@ const TurnReview=(()=>{
    return '<li><span class="moveOrder">'+(j+1)+'</span>'+(s.card?art(s.card):icon('wave'))+
     '<div><b>'+stepTitle(s)+'</b>'+(result||life?'<small>'+[result,life].filter(Boolean).join(' · ')+'</small>':'')+'</div></li>'
   })
-  return '<div class="moveSummary">'+line(t('turn')+' '+r.number+' · '+count(r.steps.length),hearts(r.start+' '+t('changedTo')+' '+r.steps.at(-1).hp))+'</div><ol class="moveList">'+rows.join('')+'</ol>'
+  return '<div class="moveSummary">'+line(t('turn')+' '+r.number+' · '+count(r.steps.length),hearts(r.start+' '+t('changedTo')+' '+r.endHp))+'</div><ol class="moveList">'+rows.join('')+'</ol>'
  }
  function panel(title){
   const r=active()
-  const show=()=>pop(t(r?'rivalTurn':'tide'),(r?details(r):'')+'<p>'+esc(title)+'</p><p>'+t('floodDesc')+'</p><p>'+t('ebbDesc')+'</p>',byKey('close',hide))
+  const log=owner===duel&&draws.length?'<section class="drawLog">'+(r?'<b>'+t('drawLog')+'</b>':'')+draws.map(s=>'<p>'+esc(s)+'</p>').join('')+'</section>':''
+  const show=()=>pop(t(r?'rivalTurn':log?'drawLog':'tide'),log+(r?details(r):'')+'<p>'+esc(title)+'</p><p>'+t('floodDesc')+'</p><p>'+t('ebbDesc')+'</p>',byKey('close',hide))
+  if(!r&&log)return btn(esc(draws.at(-1)),show,'brief',false,'data-key="drawLog"')
   if(!r)return btn(esc(title),show,'brief')
-  const last=r.steps.at(-1),hp=last.hp-r.start
-  const tip=hp?hearts(r.start+' '+t('changedTo')+' '+last.hp):''
+  const last=r.steps.at(-1),hp=r.endHp-r.start
+  const tip=hp?hearts(r.start+' '+t('changedTo')+' '+r.endHp):''
   const mark=last.card?art(last.card):icon('wave')
   const caption='<b>'+t('rivalTurn')+'<span class="fullCount"> · '+count(r.steps.length)+'</span></b><span class="lastMove">'+stepTitle(last)+'</span><span class="compactCount">'+count(r.steps.length)+'</span>'
   return btn(mark+'<span class="moveText">'+caption+'</span>'+ (tip?'<strong class="moveLoss">'+tip+'</strong>':'')+
